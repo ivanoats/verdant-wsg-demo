@@ -146,3 +146,37 @@ test('the hero links to the green web page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await expectNoHorizontalScroll(page)
 })
+
+test('the reference pages fit a 320px screen and are reachable from the header', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto('/')
+  for (const name of ['Tokens', 'Evidence']) {
+    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+    await expectNoHorizontalScroll(page)
+  }
+})
+
+test('text follows the browser font-size setting', async ({ page }) => {
+  await page.goto('/')
+  const size = (selector) => page.locator(selector).first().evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize))
+  const before = { body: await size('body'), title: await size('h1') }
+  // Rem units resolve against the root, which is what the browser setting changes.
+  await page.evaluate(() => document.documentElement.style.setProperty('font-size', '32px'))
+  expect(await size('body')).toBe(before.body * 2)
+  expect(await size('h1')).toBe(before.title * 2)
+  await page.setViewportSize({ width: 375, height: 900 })
+  await expectNoHorizontalScroll(page)
+})
+
+test('the home page switch and theme control work with the keyboard', async ({ page }) => {
+  await page.goto('/')
+  const toggle = page.getByRole('switch', { name: 'Email me a weekly report' })
+  await toggle.press('Space')
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+  await page.locator('#theme-pref-system').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('#theme-pref-light')).toBeChecked()
+  await expect.poll(() => rootAttr(page, 'data-theme-override')).toBe('light')
+})
