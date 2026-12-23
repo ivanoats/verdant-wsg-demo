@@ -29,6 +29,16 @@ function normalizePage(pathname) {
   if (pathname === '/offline' || pathname === '/offline.html') return '/offline.html';
   return null;
 }
+// A page opened before this worker took over never passed through the fetch
+// handler below, so keep a copy now. Pages in the shell are already cached.
+function cacheOpenPages() {
+  return Promise.all([caches.open(CACHE), self.clients.matchAll({ type: 'window' })]).then(function (found) {
+    return Promise.all(found[1].map(function (tab) {
+      var page = normalizePage(new URL(tab.url).pathname);
+      return page && found[0].match(page).then(function (hit) { return hit || found[0].add(page); });
+    }));
+  }).catch(function () { /* offline or unavailable: the next visit caches it */ });
+}
 self.addEventListener('install', function (event) {
   // cache: 'reload' skips the HTTP cache, so the new shell is never
   // assembled from an older deploy's files.
@@ -45,7 +55,8 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(caches.keys().then(function (keys) {
     var old = keys.filter(function (k) { return k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE; });
     return Promise.all(old.map(function (k) { return caches.delete(k); }))
-      .then(function () { return self.clients.claim(); });
+      .then(function () { return self.clients.claim(); })
+      .then(cacheOpenPages);
   }));
 });
 self.addEventListener('fetch', function (event) {

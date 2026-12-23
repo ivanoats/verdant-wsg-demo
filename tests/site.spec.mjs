@@ -180,3 +180,44 @@ test('the home page switch and theme control work with the keyboard', async ({ p
   await expect(page.locator('#theme-pref-light')).toBeChecked()
   await expect.poll(() => rootAttr(page, 'data-theme-override')).toBe('light')
 })
+
+const cachedPages = (page) => page.evaluate(async () => {
+  const paths = []
+  for (const name of await caches.keys()) {
+    for (const request of await (await caches.open(name)).keys()) paths.push(new URL(request.url).pathname)
+  }
+  return paths
+})
+
+for (const path of ['/tokens', '/evidence', '/green-web', '/tokens.html']) {
+  test(`${path} reloads offline after a direct first visit`, async ({ page, context }) => {
+    const route = path.replace('.html', '')
+    await page.goto(path)
+    const title = await page.title()
+    await expect.poll(() => cachedPages(page)).toContain(route)
+    // Only the page being read is kept, not the other reference pages.
+    const others = ['/tokens', '/evidence', '/green-web'].filter((other) => other !== route)
+    expect((await cachedPages(page)).filter((cached) => others.includes(cached))).toEqual([])
+
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page).toHaveTitle(title)
+  })
+}
+
+test('a reference page visited after the worker is running opens offline, by either address', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForFunction(() => navigator.serviceWorker.controller)
+  await page.goto('/evidence')
+  await expect.poll(() => cachedPages(page)).toContain('/evidence')
+
+  await context.setOffline(true)
+  for (const path of ['/evidence', '/evidence.html']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: 'Evidence' })).toBeVisible()
+  }
+  // A page nobody visited falls back to the offline page.
+  await page.goto('/tokens')
+  await expect(page).toHaveTitle(/offline/i)
+})
