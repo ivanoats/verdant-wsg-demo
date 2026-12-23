@@ -130,6 +130,8 @@ Use each `*.ink` token as the label color on its matching solid status fill. For
 
 Without an explicit theme override, both the standard and increased-contrast colours follow Panda's `dark` condition (a `prefers-color-scheme: dark` media query by default). If another preset or your configuration replaces it with a selector, both colour sets follow that selector. Explicit `data-theme-override` choices still take precedence.
 
+Without an explicit theme override, both the standard and increased-contrast colours follow Panda's `dark` condition (a `prefers-color-scheme: dark` media query by default). If another preset or your configuration replaces it with a selector, both colour sets follow that selector. Explicit `data-theme-override` choices still take precedence.
+
 The `foliage.*` illustration colours are decorative and are **not** contrast-verified. Do not use them for text.
 
 ### Recipes
