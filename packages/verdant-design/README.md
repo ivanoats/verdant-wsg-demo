@@ -5,7 +5,7 @@ Verdant is a [PandaCSS](https://panda-css.com) preset with defaults aligned to s
 It ships tokens, recipes, layout primitives and a theme contract — not a component library. You write your own markup.
 
 ```bash
-npm install -D @sustainablewebsites/verdant-design
+npm install -D @sustainablewebsites/verdant-design @pandacss/dev @pandacss/preset-base @pandacss/preset-panda
 ```
 
 ```js
@@ -15,11 +15,13 @@ import { verdantPreset } from '@sustainablewebsites/verdant-design'
 
 export default defineConfig({
   preflight: true,
-  presets: ['@pandacss/dev/presets', verdantPreset],
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', verdantPreset],
   include: ['./src/**/*.{js,jsx,ts,tsx}'],
   outdir: 'styled-system',
 })
 ```
+
+This works on Panda 1 and 2. On Panda 1, add `@1` to each `@pandacss/*` package.
 
 To make an explicit Light/Dark choice work you also need the theme runtime shipped at
 `@sustainablewebsites/verdant-design/theme-toggle.js`. Without it you get `prefers-color-scheme` only.

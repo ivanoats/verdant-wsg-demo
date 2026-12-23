@@ -8,15 +8,17 @@ It is deliberately small. There is no component library to import, no runtime, a
 
 ## Requirements
 
-- Node 20 or newer
-- PandaCSS 1.0 or newer (declared as a peer dependency; developed and tested against 1.12)
+- Node 20 or newer (Panda 2 needs 22 or newer)
+- PandaCSS 1 or 2 (declared as a peer dependency). The demo site runs on 1.12; the setup below also generates correctly on 2.8
 - A build step. Panda extracts CSS statically, so it needs to see your source
 
 ## 1. Install
 
 ```bash
-npm install -D @sustainablewebsites/verdant-design
+npm install -D @sustainablewebsites/verdant-design @pandacss/dev @pandacss/preset-base @pandacss/preset-panda
 ```
+
+This installs Panda 2. All `@pandacss/*` packages must share a major version, so on a project that is still on Panda 1, add `@1` to each of them.
 
 ## 2. Register the preset
 
@@ -27,7 +29,7 @@ import { verdantPreset } from '@sustainablewebsites/verdant-design'
 
 export default defineConfig({
   preflight: true,
-  presets: ['@pandacss/dev/presets', verdantPreset],
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', verdantPreset],
 
   // Where Panda looks for css()/recipe()/pattern() calls
   include: ['./src/**/*.{js,jsx,ts,tsx}'],
@@ -35,7 +37,7 @@ export default defineConfig({
 })
 ```
 
-Keep `'@pandacss/dev/presets'` first. Verdant extends Panda's base preset rather than replacing it, and it overrides the built-in `container`, `stack` and `grid` patterns so their defaults come from Verdant's spacing scale.
+Keep Panda's presets first. `preset-base` supplies the utilities and conditions, such as `padding` and `_hover`, and `preset-panda` the default theme. Verdant extends them rather than replacing them, and it overrides the built-in `container`, `stack` and `grid` patterns so their defaults come from Verdant's spacing scale.
 
 Verdant sets Panda's `dark` condition to `prefers-color-scheme: dark`. If you combine it with another preset that sets `dark`, such as Park UI, put `verdantPreset` last. To use a different condition, set it under `extend` in your own config; a plain `conditions: { dark: … }` is overridden by the preset:
 
@@ -43,7 +45,20 @@ Verdant sets Panda's `dark` condition to `prefers-color-scheme: dark`. If you co
 conditions: { extend: { dark: '.dark &' } },
 ```
 
-If you only use Verdant's own tokens, you can drop `'@pandacss/dev/presets'`. That removes Panda's full default palette and scales, which are written into your stylesheet as unused CSS variables (about 2 KiB compressed on the demo site). The demo's own [`panda.config.ts`](../panda.config.ts) does this; it adds back the three breakpoints that Verdant's patterns use, plus the few default tokens its pages need.
+> **Upgrading from Panda 1?** Earlier versions of this guide used `'@pandacss/dev/presets'`. Panda 2 no longer has that entry, and codegen stops with `Failed to resolve preset`. Replace it with the two presets above, which work on both versions.
+
+### Leave out Panda's default theme
+
+If you only use Verdant's own tokens, drop `'@pandacss/preset-panda'` and add the breakpoints that Verdant's patterns use:
+
+```js
+presets: ['@pandacss/preset-base', verdantPreset],
+theme: { extend: { breakpoints: { sm: '40rem', md: '48rem', lg: '64rem' } } },
+```
+
+Panda's default palette and scales are otherwise written into your stylesheet as unused CSS variables. In a one-file test on Panda 2.8, leaving them out took the CSS from 8.6 to 3.9 KiB gzipped. Keep `'@pandacss/preset-base'`: Panda 2 does not add it for you, and without it conditions such as `_hover` stop working.
+
+The demo's own [`panda.config.ts`](../panda.config.ts) leaves the default theme out too, and adds back the few default tokens its pages need.
 
 Then run codegen as usual:
 
