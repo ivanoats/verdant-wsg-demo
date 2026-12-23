@@ -69,7 +69,7 @@ The evidence register still describes Node 20 for the site, one development depe
 
 `public/wsg-evidence.json` retains Node 20 tool labels and pointers to files whose responsibilities have moved. The README's theme-contract section refers to `scripts/theme.mjs`, although the authoritative module is now `packages/verdant-design/src/theme.mjs`.
 
-`docs/INSTALL.md` says field error/required/success specimens and visited/active link treatments are absent, while the current gallery provides several of these examples. Distinguish site-local example styling from the exported preset's guarantees instead of listing all such examples as missing. Keep a clear boundary between an implementation checklist, automated test results, and maintainer-supplied evidence.
+`docs/INSTALL.md` now separates what the gallery demonstrates from what the preset styles for fields and links. Keep a clear boundary between an implementation checklist, automated test results, and maintainer-supplied evidence.
 
 ### 2. Finish human accessibility and compatibility validation
 
