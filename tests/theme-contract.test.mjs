@@ -4,7 +4,11 @@
 // explicit Light/Dark choice for anyone consuming the preset.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   themeOverrideAttr,
   themePreferenceAttr,
@@ -13,7 +17,6 @@ import {
   themeResolvedAttr,
   themeTokens,
 } from '../packages/verdant-design/src/theme.mjs'
-import { verdantPreset } from '../packages/verdant-design/src/preset.mjs'
 
 const runtime = readFileSync('packages/verdant-design/src/theme-toggle.js', 'utf8')
 const constant = (name) => {
@@ -39,7 +42,31 @@ test('published theme runtime uses the theme module surface colours', () => {
   })
 })
 
-test('Verdant extends Panda dark condition instead of replacing preset conditions', () => {
-  assert.equal(verdantPreset.conditions.dark, undefined)
-  assert.equal(verdantPreset.conditions.extend.dark, '@media (prefers-color-scheme: dark)')
+// Another preset may set `dark` under conditions.extend (Park UI does), which
+// beats a plain value whatever the preset order. Generate real CSS to check
+// that Verdant's dark theme still follows the operating system beside one.
+test('dark tokens follow the OS when an earlier preset extends the dark condition', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'verdant-conditions-'))
+  const preset = new URL('../packages/verdant-design/src/preset.mjs', import.meta.url)
+  const cli = fileURLToPath(new URL('../node_modules/@pandacss/dev/bin.js', import.meta.url))
+  const config = join(directory, 'panda.config.mjs')
+  const output = join(directory, 'styles.css')
+  try {
+    writeFileSync(config, `
+      import { verdantPreset } from ${JSON.stringify(fileURLToPath(preset))}
+      const other = { name: 'other', conditions: { extend: { dark: '.dark &' } } }
+      export default {
+        presets: [other, verdantPreset],
+        include: [],
+        outdir: ${JSON.stringify(join(directory, 'styled-system'))},
+      }
+    `)
+    execFileSync(process.execPath, [cli, 'cssgen', '--config', config, '--outfile', output], { stdio: 'pipe' })
+    const css = readFileSync(output, 'utf8')
+    const darkSurface = `--colors-surface-100: ${themeTokens['surface.100'].dark};`
+    assert.match(css, new RegExp(`@media \\(prefers-color-scheme: dark\\) \\{\\s*:where\\(:root, :host\\) \\{\\s*${darkSurface}`))
+    assert.doesNotMatch(css, /\.dark \{/)
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
