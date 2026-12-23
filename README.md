@@ -8,6 +8,14 @@ The home page promotes the system; `/components` is the public component-gallery
 
 The design system is published as a PandaCSS preset. See **[`docs/INSTALL.md`](docs/INSTALL.md)** for installation, the token reference, the theme contract, and known gaps.
 
+### Convert an existing site with an AI coding tool
+
+[`skills/verdant-design`](skills/verdant-design/SKILL.md) is an agent skill that checks whether a site suits Verdant, maps its styles to Verdant's tokens and recipes, and measures accessibility and page weight before and after. It covers sites on Panda CSS and plain HTML and CSS.
+
+```bash
+npx skills add ivanoats/verdant-wsg-demo --skill verdant-design
+```
+
 Maintainers: see [Releasing the npm package](docs/RELEASING.md) for release-please and npm publishing setup.
 
 ```bash
