@@ -116,7 +116,15 @@ export const verdantPreset = definePreset({
             },
           },
           variants: {
-            on: { true: { _before: { background: 'accent' }, [forcedColors]: { _before: { borderColor: 'Highlight', background: 'Highlight' } } } },
+            on: {
+              true: {
+                _before: { background: 'accent' },
+                [forcedColors]: {
+                  _before: { borderColor: 'Highlight', background: 'Highlight' },
+                  '&:disabled': { _before: { borderColor: 'GrayText', background: 'GrayText' } },
+                },
+              },
+            },
           },
         },
         spinner: {
