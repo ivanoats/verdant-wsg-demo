@@ -182,6 +182,21 @@ test('the home page switch and theme control work with the keyboard', async ({ p
   await expect.poll(() => rootAttr(page, 'data-theme-override')).toBe('light')
 })
 
+test('the selected theme option looks the same hovered or not', async ({ page }) => {
+  // Phones keep the hover state after a tap, so there it is the everyday look.
+  await page.goto('/')
+  for (const theme of ['dark', 'light']) {
+    const option = page.locator(`#theme-pref-${theme}`)
+    const textColor = () => option.evaluate((el) => getComputedStyle(el.nextElementSibling).color)
+    await option.check()
+    await expect.poll(() => rootAttr(page, 'data-theme-override')).toBe(theme)
+    await option.hover()
+    const hovered = await textColor()
+    await page.locator('h1').hover()
+    expect(hovered).toBe(await textColor())
+  }
+})
+
 test('switches stay visible, with distinct states, in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
   await page.goto('/components')
