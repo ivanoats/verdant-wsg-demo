@@ -48,7 +48,7 @@ writeFileSync('dist/index.html', minifyHtml(page({
 
 writeFileSync('dist/components.html', minifyHtml(page({
   title: 'Components — Verdant',
-  description: 'Documented component specimens for the Verdant design system: links, buttons, fields, switches, status cards, and loading patterns.',
+  description: 'Documented component specimens for the Verdant design system: links, buttons, fields, checkboxes, radios, switches, status cards, and loading patterns.',
   path: COMPONENTS_ROUTE,
   active: 'components',
   crumb: 'Components',

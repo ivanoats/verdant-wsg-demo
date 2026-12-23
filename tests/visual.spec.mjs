@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 // Baselines live in tests/__screenshots__ and are generated on the CI runner
 // (see .github/workflows/update-screenshots.yml), because font rendering
 // differs between machines. Locally these tests are skipped unless VISUAL=1.
-const SPECIMENS = ['link', 'button', 'field', 'switch', 'status', 'loading', 'layout']
+const SPECIMENS = ['link', 'button', 'field', 'choice', 'switch', 'status', 'loading', 'layout']
 const MODES = [
   { name: 'light', colorScheme: 'light', contrast: 'no-preference' },
   { name: 'dark', colorScheme: 'dark', contrast: 'no-preference' },

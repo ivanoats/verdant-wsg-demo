@@ -73,6 +73,9 @@ export const verdantPreset = definePreset({
             borderRadius: 'md', padding: '4',
           },
         },
+        // One recipe for text inputs, selects and textareas. Selects keep the
+        // browser's own arrow, which already follows color-scheme and forced
+        // colors and costs no bytes.
         fieldInput: {
           className: 'fieldInput',
           base: {
@@ -81,7 +84,68 @@ export const verdantPreset = definePreset({
             borderRadius: 'sm', background: 'surface.200', color: 'ink',
             _placeholder: { color: 'ink.placeholder', opacity: '1' },
             _focusVisible: { outline: '2px solid', outlineColor: 'focusRing', outlineOffset: '1px', borderColor: 'transparent' },
-            _readOnly: { background: 'surface.100', color: 'ink.muted' },
+            // Not Panda's _readOnly: that includes :read-only, which matches every
+            // select and every disabled input.
+            '&:is([readonly], [data-read-only], [aria-readonly=true])': { background: 'surface.100', color: 'ink.muted' },
+            // The error look follows aria-invalid, so it can't drift from what is
+            // announced. Not Panda's _invalid: that includes :invalid, which would
+            // mark an empty required field before anyone has typed in it. The
+            // thicker border keeps the state visible without color.
+            '&[aria-invalid=true]': { borderWidth: '2px', borderColor: 'critical' },
+            _disabled: { opacity: '0.55', cursor: 'not-allowed' },
+            // Forced colors already grays disabled text; don't fade it as well.
+            '@media (forced-colors: active)': { _disabled: { opacity: '1' } },
+          },
+          variants: {
+            // Success has no ARIA state to follow, so it is a variant. An error
+            // still wins if a field somehow has both.
+            status: {
+              success: { '&:not([aria-invalid=true])': { borderColor: 'positive' } },
+            },
+          },
+        },
+        // The box itself, for both <input type="checkbox"> and type="radio". Drawn
+        // from tokens rather than with accent-color, because Safari before 26.2
+        // ignores accent-color and no browser's own border is contrast-verified.
+        fieldCheck: {
+          className: 'fieldCheck',
+          base: {
+            appearance: 'none', flex: 'none', display: 'inline-grid', placeContent: 'center',
+            width: '1.25rem', height: '1.25rem', margin: '0', padding: '0',
+            border: '1px solid', borderColor: 'border.control', borderRadius: 'sm', background: 'surface.200',
+            cursor: 'pointer',
+            // Browsers drop backgrounds in print, and the checked state is one.
+            printColorAdjust: 'exact',
+            '&[type=radio]': { borderRadius: 'full' },
+            // :indeterminate also matches a radio group with nothing chosen. :where
+            // keeps this weak enough for the error and disabled looks to win.
+            '&:where(:checked, [type=checkbox]:indeterminate)': {
+              background: 'accent', borderColor: 'accent',
+              _before: {
+                content: '""', width: '0.75rem', height: '0.75rem', background: 'accent.ink',
+                clipPath: 'polygon(14% 44%, 0 60%, 40% 95%, 100% 20%, 84% 6%, 38% 65%)',
+              },
+            },
+            '&[type=checkbox]:indeterminate': { _before: { clipPath: 'inset(40% 0)' } },
+            '&[type=radio]:checked': { _before: { clipPath: 'circle(33%)' } },
+            // ARIA puts aria-invalid on the radio group, not on each radio.
+            '&[aria-invalid=true], [role=radiogroup][aria-invalid=true] &': { borderWidth: '2px', borderColor: 'critical' },
+            _disabled: { opacity: '0.55', cursor: 'not-allowed' },
+            '@media (forced-colors: active)': {
+              '&:where(:checked, [type=checkbox]:indeterminate)': { _before: { forcedColorAdjust: 'none', background: 'FieldText' } },
+              _disabled: { opacity: '1', borderColor: 'GrayText', _before: { background: 'GrayText' } },
+            },
+          },
+        },
+        // The label around a fieldCheck and its text: a 44px target, with the box
+        // aligned to the first line when the text wraps.
+        fieldChoice: {
+          className: 'fieldChoice',
+          base: {
+            display: 'flex', alignItems: 'flex-start', gap: '2', minHeight: '44px', paddingBlock: '10px',
+            fontSize: 'body', lineHeight: 'body', cursor: 'pointer',
+            '& .fieldCheck': { marginTop: '2px' },
+            '&:has(:disabled)': { color: 'ink.muted', cursor: 'not-allowed' },
           },
         },
         switchTrack: {
@@ -89,6 +153,7 @@ export const verdantPreset = definePreset({
           base: {
             position: 'relative', width: '44px', height: '44px', borderRadius: 'full',
             background: 'transparent', border: 'none', cursor: 'pointer', padding: '0', flex: 'none',
+            _disabled: { opacity: '0.55', cursor: 'not-allowed' },
             _before: {
               content: '""',
               position: 'absolute',
@@ -208,7 +273,9 @@ export const verdantPreset = definePreset({
       },
       [`html[${themeOverrideAttr}="light"]`]: important(highContrastVars.light),
       [`html[${themeOverrideAttr}="dark"]`]: important(highContrastVars.dark),
-      '.fieldInput, .btn--variant_secondary, .card': { borderWidth: '2px !important' },
+      '.fieldInput, .fieldCheck, .btn--variant_secondary, .card': { borderWidth: '2px !important' },
+      // Errors stay one step thicker than their neighbors.
+      '.fieldInput[aria-invalid=true], .fieldCheck[aria-invalid=true], [role=radiogroup][aria-invalid=true] .fieldCheck': { borderWidth: '3px !important' },
       ':focus-visible': { outlineWidth: '3px !important' },
       'a': { textDecorationThickness: '0.12em' },
     },
