@@ -13,7 +13,11 @@ const important = (vars) =>
 export const verdantPreset = definePreset({
   name: 'verdant-design',
   conditions: {
-    dark: '@media (prefers-color-scheme: dark)',
+    // `extend` so this holds beside other presets that extend `dark` themselves:
+    // Panda applies extended values after plain ones, whatever the preset order.
+    extend: {
+      dark: '@media (prefers-color-scheme: dark)',
+    },
   },
 
   theme: {

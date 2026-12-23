@@ -37,6 +37,12 @@ export default defineConfig({
 
 Keep `'@pandacss/dev/presets'` first. Verdant extends Panda's base preset rather than replacing it, and it overrides the built-in `container`, `stack` and `grid` patterns so their defaults come from Verdant's spacing scale.
 
+Verdant sets Panda's `dark` condition to `prefers-color-scheme: dark`. If you combine it with another preset that sets `dark`, such as Park UI, put `verdantPreset` last. To use a different condition, set it under `extend` in your own config; a plain `conditions: { dark: … }` is overridden by the preset:
+
+```js
+conditions: { extend: { dark: '.dark &' } },
+```
+
 If you only use Verdant's own tokens, you can drop `'@pandacss/dev/presets'`. That removes Panda's full default palette and scales, which are written into your stylesheet as unused CSS variables (about 2 KiB compressed on the demo site). The demo's own [`panda.config.ts`](../panda.config.ts) does this; it adds back the three breakpoints that Verdant's patterns use, plus the few default tokens its pages need.
 
 Then run codegen as usual:
