@@ -1,6 +1,6 @@
 {
   "name": "@sustainablewebsites/verdant-design",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A Green Web Design System with Sustainable Defaults following W3C WSG guidelines",
   "type": "module",
   "license": "ISC",

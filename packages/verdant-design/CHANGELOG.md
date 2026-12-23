@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.1.1...verdant-design-v0.2.0) (2026-12-23)
+
+
+### Features
+
+* add label colors for solid status backgrounds ([#55](https://github.com/ivanoats/verdant-wsg-demo/issues/55)) ([344bfb3](https://github.com/ivanoats/verdant-wsg-demo/commit/344bfb31f8f97cac99f0660646992b6a8bbeab07)), closes [#54](https://github.com/ivanoats/verdant-wsg-demo/issues/54)
+* ship TypeScript declarations ([#58](https://github.com/ivanoats/verdant-wsg-demo/issues/58)) ([26dc1b8](https://github.com/ivanoats/verdant-wsg-demo/commit/26dc1b807b08a254cefea93cd42aed021d704f04)), closes [#53](https://github.com/ivanoats/verdant-wsg-demo/issues/53)
+* shorten the home page and add Tokens and Evidence pages ([#62](https://github.com/ivanoats/verdant-wsg-demo/issues/62)) ([ef2ddfc](https://github.com/ivanoats/verdant-wsg-demo/commit/ef2ddfc4219a97674e6098ca76148ad592003838))
+
+
+### Bug Fixes
+
+* keep the dark theme when combined with other presets ([#57](https://github.com/ivanoats/verdant-wsg-demo/issues/57)) ([d518866](https://github.com/ivanoats/verdant-wsg-demo/commit/d51886617170afdfca6758115bdc4ef2efa056ae)), closes [#51](https://github.com/ivanoats/verdant-wsg-demo/issues/51)
+* make high-contrast colors follow the dark condition ([#56](https://github.com/ivanoats/verdant-wsg-demo/issues/56)) ([230d4ec](https://github.com/ivanoats/verdant-wsg-demo/commit/230d4ecce19b16fd46b76515d59dc15d043c5acd)), closes [#52](https://github.com/ivanoats/verdant-wsg-demo/issues/52)
+
 ## [0.1.1](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.1.0...verdant-design-v0.1.1) (2026-09-27)
 
 
