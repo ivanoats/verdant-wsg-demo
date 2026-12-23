@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.2.0...verdant-design-v0.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* add "verdant" to the npm keywords and description ([#71](https://github.com/ivanoats/verdant-wsg-demo/issues/71)) ([ed4a3aa](https://github.com/ivanoats/verdant-wsg-demo/commit/ed4a3aa98b93710ca93052198cba231a66e7ce3a))
+
 ## [0.2.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.1.1...verdant-design-v0.2.0) (2026-12-23)
 
 
