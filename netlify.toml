@@ -4,12 +4,3 @@
 
 [build.environment]
   NODE_VERSION = "24"
-
-# One public address: the provider-assigned name sends visitors to the custom
-# domain. Deploy previews and branch deploys use other hostnames, so they are
-# not affected.
-[[redirects]]
-  from = "https://verdant-wsg-demo.netlify.app/*"
-  to = "https://verdant-design.org/:splat"
-  status = 301
-  force = true
