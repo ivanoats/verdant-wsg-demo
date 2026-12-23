@@ -9,6 +9,7 @@ import { extname, join, normalize as normalizePath, resolve as resolvePath, sep 
 const DIST = 'dist'
 const DIST_ROOT = resolvePath(DIST)
 const INDEX = `${DIST}/index.html`
+const EVIDENCE = `${DIST}/evidence.html`
 const SW = `${DIST}/sw.js`
 const REPORT = `${DIST}/measurements.json`
 const REPORT_SCHEMA = `${DIST}/measurements.schema.json`
@@ -21,6 +22,8 @@ const PLACEHOLDERS = {
   warmSession: '__WARM_SESSION_KIB__',
   measuredOn: '__MEASURED_ON__',
 }
+// The home page shows two of the figures; /evidence lists them all.
+const INDEX_PLACEHOLDERS = [PLACEHOLDERS.initialRender, PLACEHOLDERS.warmSession, PLACEHOLDERS.measuredOn]
 const br = (buf) =>
   brotliCompressSync(buf, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
 const kib = (bytes) => Math.ceil((bytes / 1024) * 10 - 1e-9) / 10
@@ -30,8 +33,10 @@ const unique = (items) => [...new Set(items)]
 
 const indexTemplate = readFileSync(INDEX, 'utf8')
 const swTemplate = readFileSync(SW, 'utf8')
+const evidenceTemplate = readFileSync(EVIDENCE, 'utf8')
 
-assertPlaceholders(indexTemplate, Object.values(PLACEHOLDERS))
+assertPlaceholders(INDEX, indexTemplate, INDEX_PLACEHOLDERS)
+assertPlaceholders(EVIDENCE, evidenceTemplate, Object.values(PLACEHOLDERS))
 if (!swTemplate.includes(VERSION_PLACEHOLDER)) throw new Error(`Expected ${SW} to include ${VERSION_PLACEHOLDER}`)
 if (!existsSync(REPORT_SCHEMA)) throw new Error(`Expected ${REPORT_SCHEMA} to exist`)
 
@@ -55,7 +60,7 @@ try {
   let finalMetrics = null
 
   for (let i = 0; i < 8; i++) {
-    const renderedIndex = renderIndex(indexTemplate, display)
+    const renderedIndex = renderFigures(indexTemplate, display)
     const renderedSw = renderSw(swTemplate, renderedIndex)
     currentFiles.indexHtml = renderedIndex
     currentFiles.swJs = renderedSw
@@ -72,7 +77,7 @@ try {
     if (i === 7) throw new Error('Homepage measurements did not converge to stable display values')
   }
 
-  const finalIndex = renderIndex(indexTemplate, display)
+  const finalIndex = renderFigures(indexTemplate, display)
   const finalSw = renderSw(swTemplate, finalIndex)
   currentFiles.indexHtml = finalIndex
   currentFiles.swJs = finalSw
@@ -90,10 +95,12 @@ try {
   }
 
   writeFileSync(INDEX, finalIndex)
+  // Not part of the home page or the offline shell, so it can't move the figures.
+  writeFileSync(EVIDENCE, renderFigures(evidenceTemplate, display))
   writeFileSync(SW, finalSw)
   writeFileSync(REPORT, `${JSON.stringify(buildReport(finalMetrics), null, 2)}\n`)
 
-  assertNoPlaceholders(readFileSync(INDEX, 'utf8'))
+  for (const file of [INDEX, EVIDENCE]) assertNoPlaceholders(file, readFileSync(file, 'utf8'))
   if (readFileSync(SW, 'utf8').includes(VERSION_PLACEHOLDER)) throw new Error(`Expected ${SW} to have a finalized version`)
 
   console.log([
@@ -107,7 +114,7 @@ try {
   server.close()
 }
 
-function renderIndex(template, display) {
+function renderFigures(template, display) {
   return template
     .replaceAll(PLACEHOLDERS.initialRender, display.initialRender)
     .replaceAll(PLACEHOLDERS.offlineShell, display.offlineShell)
@@ -415,15 +422,15 @@ function requestOnce(serverPort, path, options = {}) {
   })
 }
 
-function assertPlaceholders(text, placeholders) {
+function assertPlaceholders(file, text, placeholders) {
   for (const placeholder of placeholders) {
-    if (!text.includes(placeholder)) throw new Error(`Expected ${INDEX} to include ${placeholder}`)
+    if (!text.includes(placeholder)) throw new Error(`Expected ${file} to include ${placeholder}`)
   }
 }
 
-function assertNoPlaceholders(text) {
+function assertNoPlaceholders(file, text) {
   const leftovers = Object.values(PLACEHOLDERS).filter((placeholder) => text.includes(placeholder))
-  if (leftovers.length) throw new Error(`Unreplaced homepage measurement placeholders: ${leftovers.join(', ')}`)
+  if (leftovers.length) throw new Error(`Unreplaced measurement placeholders in ${file}: ${leftovers.join(', ')}`)
 }
 
 function sum(items) {
