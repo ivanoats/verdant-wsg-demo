@@ -55,7 +55,7 @@ async function measure(urls) {
     fail('Usage: measure.mjs --out result.json [--screens dir] [--setup setup.mjs] URL...')
   }
   const outFile = insideWorkingDirectory(values.out)
-  const screensDir = values.screens && insideWorkingDirectory(values.screens)
+  const screensDir = values.screens ? insideWorkingDirectory(values.screens) : null
   const require = createRequire(join(process.cwd(), 'noop.js'))
   const load = async (name) => {
     try {
