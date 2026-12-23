@@ -4,13 +4,13 @@ import { css } from '../styled-system/css/index.mjs'
 import { hstack } from '../styled-system/patterns/index.mjs'
 import { mark } from './art.mjs'
 import { themePreferenceControlName, themePreferenceValues, themeTokens } from '@sustainablewebsites/verdant-design/theme'
-import { COMPONENTS_ROUTE, REPO, WSG_CHECK } from './config.mjs'
+import { COMPONENTS_ROUTE, EVIDENCE_ROUTE, REPO, SITE, TOKENS_ROUTE, WSG_CHECK } from './config.mjs'
 import {
   barCss, breadcrumbLinkCss, breadcrumbListCss, btnPrimary, btnSecondary,
   footerBarCss, footerBrandCss, footerCss, footerLinksCss, footerTextCss,
-  headerActionsCss, headerCss, navLinkActiveCss, navLinkCss, navListCss,
-  skipLinkCss, themePrefCss, themePrefLegendCss, themePrefOptionCss,
-  themePrefRadioCss, wordmarkCss, wrapCss,
+  headerCss, navCss, navLinkActiveCss, navLinkCss, navListCss, skipLinkCss,
+  themePrefCss, themePrefOptionCss, themePrefRadioCss, themePrefTextCss,
+  visuallyHiddenCss, wordmarkCss, wrapCss,
 } from './styles.mjs'
 
 const nav = (active) => {
@@ -19,27 +19,26 @@ const nav = (active) => {
   const themeOption = (value, label) => `
           <label class="${themePrefOptionCss}" for="theme-pref-${value}">
             <input class="${themePrefRadioCss}" type="radio" id="theme-pref-${value}" name="${themePreferenceControlName}" value="${value}"${value === themePreferenceValues[0] ? ' checked' : ''}>
-            <span>${label}</span>
+            <span class="${themePrefTextCss}">${label}</span>
           </label>`
   return `
   <header class="${headerCss}">
     <div class="${wrapCss} ${barCss}">
       <a class="${wordmarkCss}" href="/">${mark(28)}<span>Verdant</span></a>
-      <div class="${headerActionsCss}">
-        <nav aria-label="Primary">
-          <ul class="${navListCss}">
-            ${link('components', COMPONENTS_ROUTE, 'Components')}
-            ${link('palette', '/#palette', 'Palette')}
-            ${link('github', REPO, 'GitHub')}
-          </ul>
-        </nav>
-        <fieldset class="${themePrefCss}" aria-label="Theme preference">
-          <legend class="${themePrefLegendCss}">Theme</legend>
-          ${themeOption('system', 'System')}
-          ${themeOption('light', 'Light')}
-          ${themeOption('dark', 'Dark')}
-        </fieldset>
-      </div>
+      <nav class="${navCss}" aria-label="Primary">
+        <ul class="${navListCss}">
+          ${link('components', COMPONENTS_ROUTE, 'Components')}
+          ${link('tokens', TOKENS_ROUTE, 'Tokens')}
+          ${link('evidence', EVIDENCE_ROUTE, 'Evidence')}
+          ${link('github', REPO, 'GitHub')}
+        </ul>
+      </nav>
+      <fieldset class="${themePrefCss}">
+        <legend class="${visuallyHiddenCss}">Theme</legend>
+        ${themeOption('system', 'System')}
+        ${themeOption('light', 'Light')}
+        ${themeOption('dark', 'Dark')}
+      </fieldset>
     </div>
   </header>`
 }
@@ -97,7 +96,7 @@ export const page = ({ title, description, path, active, crumb, jsonLd, bodyHtml
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<link rel="canonical" href="https://verdant-wsg-demo.netlify.app${path}">
+<link rel="canonical" href="${SITE}${path}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="website">

@@ -9,6 +9,11 @@
     "/404.html",
     "/offline.html"
   ],
+  "cachedOnVisit": [
+    "/tokens",
+    "/evidence",
+    "/green-web"
+  ],
   "installAssets": [
     "/manifest.json",
     "/favicon.svg",
@@ -17,7 +22,10 @@
   ],
   "routeAliases": {
     "/index.html": "/",
-    "/components.html": "/components"
+    "/components.html": "/components",
+    "/tokens.html": "/tokens",
+    "/evidence.html": "/evidence",
+    "/green-web.html": "/green-web"
   },
   "navigationStrategy": "network-first",
   "offlineFallback": "/offline.html",

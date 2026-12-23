@@ -1,6 +1,6 @@
 # Installing Verdant
 
-Verdant is a [PandaCSS](https://panda-css.com) preset. You install one package, add it to your Panda config, and get the token set, component recipes, layout primitives and theme contract that the [demo site](https://verdant-wsg-demo.netlify.app/) is built from.
+Verdant is a [PandaCSS](https://panda-css.com) preset. You install one package, add it to your Panda config, and get the token set, component recipes, layout primitives and theme contract that the [demo site](https://verdant-design.org/) is built from.
 
 It is deliberately small. There is no component library to import, no runtime, and no JavaScript shipped to the browser except one optional theme script. You write your own markup and call Panda's `css()`, patterns and recipes.
 
@@ -36,6 +36,14 @@ export default defineConfig({
 ```
 
 Keep `'@pandacss/dev/presets'` first. Verdant extends Panda's base preset rather than replacing it, and it overrides the built-in `container`, `stack` and `grid` patterns so their defaults come from Verdant's spacing scale.
+
+Verdant sets Panda's `dark` condition to `prefers-color-scheme: dark`. If you combine it with another preset that sets `dark`, such as Park UI, put `verdantPreset` last. To use a different condition, set it under `extend` in your own config; a plain `conditions: { dark: … }` is overridden by the preset:
+
+```js
+conditions: { extend: { dark: '.dark &' } },
+```
+
+If you only use Verdant's own tokens, you can drop `'@pandacss/dev/presets'`. That removes Panda's full default palette and scales, which are written into your stylesheet as unused CSS variables (about 2 KiB compressed on the demo site). The demo's own [`panda.config.ts`](../panda.config.ts) does this; it adds back the three breakpoints that Verdant's patterns use, plus the few default tokens its pages need.
 
 Then run codegen as usual:
 
@@ -104,17 +112,23 @@ Spacing is a 7-step scale, not a full ramp. Values outside it are a deliberate o
 | Spacing | `1` 4px, `2` 8px, `3` 12px, `4` 16px, `6` 24px, `8` 32px, `12` 48px |
 | Radii | `sm` 4px, `md` 8px, `lg` 16px, `full` 999px |
 | Fonts | `sans` (system UI stack), `mono` (system mono stack) |
-| Font sizes | `displayLg` 32/40, `displayMd` 24/32, `displaySm` 20/28, `body` 16/24, `bodySm` 14/20, `label` 13/16 |
+| Font sizes | `displayLg` 32/40, `displayMd` 24/32, `displaySm` 20/28, `body` 16/24, `bodySm` 14/20, `label` 13/16 (px at the default 16px root) |
+
+Font sizes and line heights are published in `rem`, so text follows the reader's browser font-size setting. If your site changes the root font size, Verdant's type scales with it.
 
 **There are no web fonts, and adding one is a decision with a cost.** The `sans` stack is system-only so a page costs zero font bytes and has no font-swap reflow.
 
 ### Semantic colours
 
-Colours are semantic, never raw hex: `surface.100`, `surface.200`, `ink`, `ink.muted`, `ink.placeholder`, `accent`, `accent.strong`, `accent.ink`, `border`, `border.control`, `focusRing`, `positive`, `info`, `warning`, `critical`, plus a decorative `foliage.*` set for illustration.
+Colours are semantic, never raw hex: `surface.100`, `surface.200`, `ink`, `ink.muted`, `ink.placeholder`, `accent`, `accent.strong`, `accent.ink`, `border`, `border.control`, `focusRing`, `positive`, `positive.ink`, `info`, `info.ink`, `warning`, `warning.ink`, `critical`, `critical.ink`, plus a decorative `foliage.*` set for illustration.
 
 Every token carries a light and a dark value, so `_dark` is handled for you. **Use the semantic name and theming is automatic; hard-code a hex and it breaks in dark mode.**
 
-17 foreground/background pairings are verified in both themes on every build. The worst text pairing measures **4.80:1** against a 4.5:1 floor, and the worst functional pairing (borders, focus rings) **4.35:1** against a 3:1 floor. Under `prefers-contrast: more` a stronger token set swaps in, verified at 7:1 for text and 4.5:1 for boundaries.
+Use each `*.ink` token as the label color on its matching solid status fill. For a neutral fifth step in a five-level scale, use `ink` on `surface.200`; both are verified in light, dark and increased-contrast modes.
+
+21 foreground/background pairings are verified in both themes on every build. The worst text pairing measures **4.80:1** against a 4.5:1 floor, and the worst functional pairing (borders, focus rings) **4.35:1** against a 3:1 floor. Under `prefers-contrast: more` a stronger token set swaps in, verified at 7:1 for text and 4.5:1 for boundaries.
+
+Without an explicit theme override, both the standard and increased-contrast colours follow Panda's `dark` condition (a `prefers-color-scheme: dark` media query by default). If another preset or your configuration replaces it with a selector, both colour sets follow that selector. Explicit `data-theme-override` choices still take precedence.
 
 The `foliage.*` illustration colours are decorative and are **not** contrast-verified. Do not use them for text.
 
@@ -122,7 +136,7 @@ The `foliage.*` illustration colours are decorative and are **not** contrast-ver
 
 | Recipe | Variants | Notes |
 | --- | --- | --- |
-| `button` | `variant: primary \| secondary` | 44px minimum target; pressed look follows `aria-pressed` |
+| `button` | `variant: primary \| secondary` | 44px minimum target; moves 1px while pressed; toggle look follows `aria-pressed` |
 | `card` | — | Raised surface, token border and radius |
 | `fieldInput` | — | 44px minimum; styled placeholder, focus and read-only states |
 | `switchTrack` | `on: true` | Visual state follows `aria-checked` |
@@ -164,7 +178,7 @@ The preset emits only what you reference. Two things to preserve that:
 - **Do not add a `staticCss` block** unless you need it. Force-generating a wide utility surface defeats static extraction and ships CSS nobody uses.
 - **Keep `css()` calls literal.** Panda extracts by reading source, so `css({ padding: '4' })` works and `css(propsFromSomewhere)` does not.
 
-For reference, the demo site ships about 20.5 KiB for initial render, Brotli-compressed, including all CSS.
+For reference, the demo site ships about 15 KiB for initial render, Brotli-compressed, including all CSS.
 
 ## Known gaps
 
@@ -173,7 +187,7 @@ Honest limits in 0.x:
 - No field error, disabled, required or success specimens yet. `fieldInput` styles the input; the full accessible field pattern (hint wiring with `aria-describedby`, `aria-invalid`, actionable error text) is still yours to build.
 - No visited or active/pressed treatment for links beyond the defaults.
 - Release notes and a package changelog are generated by [release-please](RELEASING.md) for new releases.
-- Contrast is verified for the 17 documented pairings, not for every possible token combination.
+- Contrast is verified for the 21 documented pairings, not for every possible token combination.
 - The theme runtime is a static file whose constants mirror `src/theme.mjs`. They are kept in sync by a test, but there is no single generated source.
 
 ## Working on the preset itself

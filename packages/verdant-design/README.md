@@ -29,7 +29,7 @@ To make an explicit Light/Dark choice work you also need the theme runtime shipp
 ## What's in it
 
 - **Tokens** — a 7-step spacing scale, 4 radii, 6 type sizes, system `sans`/`mono` stacks. No web fonts.
-- **Semantic colours** — `surface.*`, `ink.*`, `accent.*`, `border.*`, status colours, each with light and dark values. 17 pairings contrast-verified in both themes; worst text pairing 4.80:1, worst functional 4.35:1.
+- **Semantic colours** — `surface.*`, `ink.*`, `accent.*`, `border.*`, status colours and status label colours, each with light and dark values. 21 pairings contrast-verified in both themes; worst text pairing 4.80:1, worst functional 4.35:1.
 - **Recipes** — `button`, `card`, `fieldInput`, `switchTrack`, `spinner`, `skeleton`. 44px minimum targets; animation bounded and gated behind `prefers-reduced-motion`.
 - **Patterns** — `container`, `stack`, `grid`, replacing Panda's built-ins so defaults come from Verdant's scale.
 - **Theme contract** — System/Light/Dark from one token set, plus a `prefers-contrast: more` set verified at 7:1 text and 4.5:1 boundaries.
@@ -38,7 +38,7 @@ To make an explicit Light/Dark choice work you also need the theme runtime shipp
 
 0.x — the API may change between minor versions. See [known gaps](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/INSTALL.md#known-gaps).
 
-Live demo and reference implementation: [verdant-wsg-demo.netlify.app](https://verdant-wsg-demo.netlify.app/)
+Live demo and reference implementation: [verdant-design.org](https://verdant-design.org/)
 
 ## License
 
