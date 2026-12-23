@@ -104,7 +104,7 @@
         "name": "Manual source review and npm run verify:ci",
         "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
       },
-      "summary": "System, Light and Dark preferences share one set of tokens, and the system setting applies when scripts are off. Keyframe animations run only when reduced motion is not requested, and loading previews stop after a few repeats. One 150 ms slide on the switch knob does not yet follow that setting. Pages already visited open offline. Reduced-data behavior is not claimed, because the artwork is inline and there is nothing optional to skip.",
+      "summary": "System, Light and Dark preferences share one set of tokens, and the system setting applies when scripts are off. Animations and transitions run only when reduced motion is not requested, and loading previews stop after a few repeats. Pages already visited open offline. Reduced-data behavior is not claimed, because the artwork is inline and there is nothing optional to skip.",
       "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/packages/verdant-design/src/preset.mjs",
       "linked_records": [
         {
