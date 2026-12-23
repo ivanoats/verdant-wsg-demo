@@ -1,0 +1,5 @@
+# One public address: the provider-assigned name sends visitors to the custom
+# domain. Deploy previews and branch deploys use other hostnames, so they are
+# not affected. "!" redirects even though a page exists at the same path.
+https://verdant-wsg-demo.netlify.app/* https://verdant-design.org/:splat 301!
+http://verdant-wsg-demo.netlify.app/* https://verdant-design.org/:splat 301!
