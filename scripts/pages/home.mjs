@@ -105,7 +105,7 @@ export const showcaseHtml = `
         <button type="button" class="${switchOffCss}" role="switch" aria-checked="false" aria-labelledby="demo-switch-label" id="theme-switch">
           <span class="knob"></span>
         </button>
-        <span class="${labelCss}" id="demo-switch-label">Email me a weekly report</span>
+        <label class="${labelCss}" for="theme-switch" id="demo-switch-label">Email me a weekly report</label>
       </div>
       <div class="${flex({ gap: '3', wrap: 'wrap' })}">
         <button type="button" class="${btnPrimary}">Save settings</button>

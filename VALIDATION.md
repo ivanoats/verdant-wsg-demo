@@ -1,6 +1,6 @@
 # Validation record: cross-browser, accessibility, and usability
 
-Last updated: 2026-09-22
+Last updated: 2026-12-23
 Issue: [#13](https://github.com/ivanoats/verdant-wsg-demo/issues/13)
 
 This record tracks what has been validated, what is blocked in this environment, and what still requires human participants or specific devices/assistive technologies.
@@ -11,6 +11,7 @@ This record tracks what has been validated, what is blocked in this environment,
 - **Blocked**: could not be run in this environment (missing device/AT/OS capability).
 - **Human-required**: requires real participants; not simulated.
 - **Not run**: planned but not yet executed.
+- **Partial**: checked in a simulator or browser engine only; the environment named in the row is still open.
 
 ## Reproducible manual validation matrix
 
@@ -18,13 +19,13 @@ This record tracks what has been validated, what is blocked in this environment,
 | --- | --- | --- | --- | --- | --- |
 | Browser baseline: Chromium desktop | Chromium (Playwright/runtime browser in this environment) | Open `/` and `/components`; verify layout, interactions, and theme behavior | Core pages render and remain usable | Not run | Needs manual browser pass in this issue follow-up |
 | Browser baseline: Firefox desktop | Firefox (latest stable) | Same steps as Chromium baseline | Behavior/functionality equivalent to supported baseline | Blocked | Firefox not available in this execution environment |
-| Browser baseline: Safari desktop | Safari (latest macOS stable) | Same steps as Chromium baseline | Behavior/functionality equivalent to supported baseline | Blocked | macOS/Safari device unavailable |
-| Mobile narrow reflow (320px) | iOS Safari + Android Chrome (latest stable) | At 320px CSS px width, navigate homepage and components; no horizontal scroll for core content | Reflow remains readable/operable | Blocked | Real mobile devices unavailable |
-| 390px narrow layout | iOS Safari/Android Chrome at 390px | Repeat primary journeys at 390px | Reflow remains readable/operable | Blocked | Real mobile devices unavailable |
+| Browser baseline: Safari desktop | Safari (latest macOS stable) | Same steps as Chromium baseline | Behavior/functionality equivalent to supported baseline | Partial | 2026-12-23: Playwright WebKit 26.6, which is Safari's engine and not Safari itself. Seven pages had no axe violations, and the home page theme control and a `/components` switch worked. Safari on macOS is still open |
+| Mobile narrow reflow (320px) | iOS Safari + Android Chrome (latest stable) | At 320px CSS px width, navigate homepage and components; no horizontal scroll for core content | Reflow remains readable/operable | Partial | The browser suite checks 320px reflow in Chromium. Real iOS and Android devices are still open |
+| 390px narrow layout | iOS Safari/Android Chrome at 390px | Repeat primary journeys at 390px | Reflow remains readable/operable | Partial | 2026-12-23: iOS Simulator, iPhone 17e, iOS 26.4 Safari. Home page controls used; tops of `/components`, `/tokens` and `/evidence` viewed. WebKit at 390px: no sideways scrolling on seven pages. Found a theme picker contrast bug, fixed in PR 78. Real devices are still open |
 | Theme parity: System/Light/Dark | Any supported browser with OS theme toggle | With the header preference on System, switch the OS between Light and Dark while the page is open; then choose Light and Dark explicitly, reload, and confirm the choice persists | System follows the OS; an explicit choice overrides it and survives reload, without content loss | Not run | Depends on issue #4 behavior contract |
 | Reduced motion | Any supported browser with `prefers-reduced-motion: reduce` | Enable reduced motion, reload homepage/components | Non-essential animations are suppressed/bounded | Not run | Coordinate behavior details with issue #3 |
 | Forced colors / high contrast | Windows + Edge with forced colors enabled | Enable forced colors, verify controls, text, focus indicator | Content remains readable with visible focus and state cues | Blocked | Windows forced-colors environment unavailable |
-| Text-only zoom / text scaling | Desktop browser text zoom 200%; mobile text scaling | Increase text-only zoom, then test forms/nav/components | No clipped critical text; controls remain operable | Blocked | Browser/device support for text-only zoom not available here |
+| Text-only zoom / text scaling | Desktop browser text zoom 200%; mobile text scaling | Increase text-only zoom, then test forms/nav/components | No clipped critical text; controls remain operable | Partial | 2026-12-23: WebKit at 390px with the root font size at 200%: no sideways scrolling or clipped text found on seven pages. Browser text zoom and phone text settings are still open |
 | Full page zoom 200% | Any desktop browser | Zoom to 200%, traverse key pages and form examples | Core tasks remain possible without loss of info/function | Not run | Pending manual run in supported desktop browsers |
 | Keyboard and focus order | Any supported browser | Tab/Shift+Tab through skip link, nav, form fields, controls; activate with Enter/Space | Logical focus order, visible focus ring, keyboard operability | Not run | Requires manual interaction pass |
 | Offline navigation | Browser with service worker enabled | Visit pages online, go offline, reload known routes | Offline shell/navigation works for canonical routes | Not run | Coordinate route expectations with issue #7 |
@@ -89,6 +90,6 @@ Use these tasks for manual validation and usability sessions:
 ## Failures and residual risks (current)
 
 - No complete cross-browser + AT execution log is available yet in this branch.
-- Forced-colors, mobile-device, and real screen-reader verification remain outstanding.
+- Forced colors on Windows, real phones, Safari on macOS, Android, and listening with a real screen reader remain outstanding. Simulator and engine checks do not stand in for them.
 - Human usability findings are not yet collected; real-participant sessions are required.
 - This record does **not** claim full WCAG/WSG conformance from automation alone.

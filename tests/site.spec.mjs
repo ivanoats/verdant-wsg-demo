@@ -170,11 +170,13 @@ test('text follows the browser font-size setting', async ({ page }) => {
   await expectNoHorizontalScroll(page)
 })
 
-test('the home page switch and theme control work with the keyboard', async ({ page }) => {
+test('the home page switch works by keyboard and label, and the theme control by keyboard', async ({ page }) => {
   await page.goto('/')
   const toggle = page.getByRole('switch', { name: 'Email me a weekly report' })
   await toggle.press('Space')
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await page.getByText('Email me a weekly report').click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
   await page.locator('#theme-pref-system').focus()
   await page.keyboard.press('ArrowRight')
