@@ -39,7 +39,9 @@ The 22 September review included desktop and narrow-screen visual inspection and
 
 The gallery now uses a consistent specimen structure with previews, states, usage guidance, and HTML/Panda examples. Required and invalid fields, read-only success, disabled and pressed buttons, switch states, status cards, and layout primitives replace the former isolated controls. These are demonstrations, not a working scan service. Field and hint widths share a constrained container.
 
-Buttons and inputs have a 44px minimum height; the switch has a 44×44px interaction box around its smaller visual track. Buttons use the 14px `bodySm` token. The preset distinguishes `border.control` from decorative `border`, and includes stronger theme values and boundaries under `prefers-contrast: more`. That preference is not equivalent to testing Windows forced colors.
+Since 2026-12-23 the error, success and disabled looks come from the package's `fieldInput` recipe instead of gallery CSS, and `fieldCheck` and `fieldChoice` add checkboxes and radios with their own specimen.
+
+Buttons, inputs and checkbox or radio rows have a 44px minimum height; the switch has a 44×44px interaction box around its smaller visual track. Buttons use the 14px `bodySm` token. The preset distinguishes `border.control` from decorative `border`, and includes stronger theme values and boundaries under `prefers-contrast: more`. That preference is not equivalent to testing Windows forced colors.
 
 The homepage renders paired Light/Dark swatches and approved foreground/background combinations from package token data. Decorative illustration colors are separate from readable interface pairings. Installation documentation explains the supported spacing scale and the preset's extension of Panda defaults.
 
