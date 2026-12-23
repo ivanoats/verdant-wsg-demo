@@ -184,7 +184,6 @@ The production worker precaches only the tiny offline shell:
 
 - `/`
 - `/components`
-- `/404.html`
 - `/offline.html`
 - `/manifest.json`
 - `/favicon.svg`

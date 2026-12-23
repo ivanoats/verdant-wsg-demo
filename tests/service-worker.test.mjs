@@ -17,7 +17,7 @@ test('production service worker normalizes pretty routes and falls back to offli
   const sw = distFile('sw.js')
   assert.match(sw, /pathname === '\/components' \|\| pathname === '\/components\.html'/)
   assert.match(sw, /cache\.match\('\/offline\.html'\)/)
-  assert.match(sw, /var SHELL = \["\/","\/components","\/404\.html","\/offline\.html"/)
+  assert.match(sw, /var SHELL = \["\/","\/components","\/offline\.html"/)
 })
 
 test('reference pages are cached under one key each once visited, and never precached', () => {
@@ -65,7 +65,7 @@ test('generated pages include update controls and the offline fallback page', ()
   const offline = distFile('offline.html')
   const manifest = distJson('offline-cache.json')
   assert.deepEqual(manifest.publicRoutes, ['/', '/components'])
-  assert.deepEqual(manifest.canonicalCacheKeys, ['/', '/components', '/404.html', '/offline.html'])
+  assert.deepEqual(manifest.canonicalCacheKeys, ['/', '/components', '/offline.html'])
   assert.deepEqual(manifest.cachedOnVisit, ['/tokens', '/evidence', '/green-web'])
   assert.equal(manifest.routeAliases['/components.html'], '/components')
   assert.match(index, /href="\/components"/)
