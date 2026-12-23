@@ -29,7 +29,7 @@ const fact = (term, detail) => `<dt>${term}</dt><dd>${detail}</dd>`
 export const evidenceBody = `
 <div class="${wrapCss} ${pageCss}">
   <h1 class="${compTitleCss}">Evidence</h1>
-  <p class="${ledeCss}">What has been measured and checked, when, and what is still open. This is a dated record of selected Web Sustainability Guidelines defaults. It is not a live audit of the deployed site or a claim of full conformance.</p>
+  <p class="${ledeCss}">What has been measured and checked, when, and what is still open. This is a dated record of selected Web Sustainability Guidelines defaults. It includes one dated check of the live site, but it is not continuous monitoring or a claim of full conformance.</p>
 
   <section class="${pageSectionCss}" aria-labelledby="weight-title">
     <h2 id="weight-title" class="${h2Css}">Page weight</h2>
@@ -42,12 +42,12 @@ export const evidenceBody = `
         <tr><th scope="row">A repeat visit to the home page</th><td>__WARM_SESSION_KIB__ KiB</td></tr>
       </tbody>
     </table>
-    <p class="${noteCss} ${css({ marginTop: '4' })}">The visit figures count response bodies over local HTTP and leave out headers. The background download fetches some files a second time. Transfer from the live host hasn&rsquo;t been measured. The full report is in <a href="/measurements.json">measurements.json</a>.</p>
+    <p class="${noteCss} ${css({ marginTop: '4' })}">The visit figures count response bodies over local HTTP and leave out headers. The background download fetches some files a second time. They are not live figures: the host compresses files less tightly, so real transfers are a little larger. The hosting entry below has a dated live check. The full report is in <a href="/measurements.json">measurements.json</a>.</p>
   </section>
 
   <section class="${pageSectionCss}" aria-labelledby="record-title">
     <h2 id="record-title" class="${h2Css}">Guideline checks</h2>
-    <p class="${noteCss}">Reviewed on ${evidenceRecord.reviewed_on} against the <a href="${evidenceRecord.wsg_edition.uri}">W3C Web Sustainability Guidelines</a>: ${statusSummary}. Headings follow the categories in <a href="${WSG_CHECK}">wsg-check</a>, not the structure of the guidelines. The record is also available as <a href="/wsg-evidence.json">JSON</a>.</p>
+    <p class="${noteCss}">Reviewed on ${evidenceRecord.reviewed_on} against the <a href="${evidenceRecord.wsg_edition.uri}">W3C Web Sustainability Guidelines</a> (${evidenceRecord.wsg_edition.label}): ${statusSummary}. Headings follow the categories in <a href="${WSG_CHECK}">wsg-check</a>, not the structure of the guidelines. The record is also available as <a href="/wsg-evidence.json">JSON</a>.</p>
     <ul class="${listCss}">
       ${evidenceRecord.entries.map((entry) => `
       <li class="${itemCss}">

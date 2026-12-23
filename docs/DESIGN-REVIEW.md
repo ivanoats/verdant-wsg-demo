@@ -65,6 +65,8 @@ Sources: generated `dist/measurements.json`, `scripts/stats.mjs`, and `ci/budget
 
 **Medium priority — confirmed documentation drift.**
 
+> **Resolved 23 December 2026.** The register, `public/wsg-evidence.json` and the README were rechecked against the current source and the live site. The text below describes the state in September.
+
 The evidence register still describes Node 20 for the site, one development dependency, missing license files, and source responsibilities inside the former monolithic build script. The site now targets Node 24, has additional build/test dependencies, and includes both root and package license files. The package separately declares Node 20 support; that is distinct from the demo site's runtime requirement. The register also predates the browser-support statement in `docs/INSTALL.md` and enforced byte budgets. These improvements do not settle broader governance or organizational sustainability targets.
 
 `public/wsg-evidence.json` retains Node 20 tool labels and pointers to files whose responsibilities have moved. The README's theme-contract section refers to `scripts/theme.mjs`, although the authoritative module is now `packages/verdant-design/src/theme.mjs`.

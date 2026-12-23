@@ -1,12 +1,12 @@
 {
   "title": "Verdant WSG evidence snapshot",
   "kind": "implementation-checklist",
-  "reviewed_on": "2026-09-22",
+  "reviewed_on": "2026-12-23",
   "wsg_edition": {
-    "label": "W3C Web Sustainability Guidelines TR snapshot reviewed on 2026-09-22",
+    "label": "W3C Group Note, 14 December 2026",
     "uri": "https://www.w3.org/TR/web-sustainability-guidelines/"
   },
-  "scope": "Selected implementation evidence for the homepage, component gallery and shared static assets in this repository. This record is not a live deployment audit, does not claim full WSG conformance, and links to the related pull requests and the evidence register that own broader hosting, transfer-size, and reduced-data validation.",
+  "scope": "Selected implementation evidence for the pages, shared static assets and design-system package in this repository, plus a one-off check of the responses from verdant-design.org on 2026-12-23. This record does not claim full WSG conformance. The evidence register covers governance and the questions only the maintainer can answer.",
   "related_records": [
     {
       "label": "PR #18 — System/Light/Dark theme preference and its head-loaded bootstrap script",
@@ -21,8 +21,20 @@
       "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/20"
     },
     {
-      "label": "Evidence register (PR #26) — hosting provenance and governance",
+      "label": "PR #28 — byte budgets and browser checks in CI",
+      "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/28"
+    },
+    {
+      "label": "PR #43 — axe-core accessibility scans and gallery screenshot tests",
+      "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/43"
+    },
+    {
+      "label": "Evidence register — hosting provenance and governance",
       "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/wsg-evidence-register.md"
+    },
+    {
+      "label": "Validation record — manual, device and screen reader checks",
+      "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/VALIDATION.md"
     }
   ],
   "entries": [
@@ -31,25 +43,26 @@
       "scanner_category": "Performance & efficiency",
       "wsg_refs": [
         "3.2",
-        "3.4"
+        "3.4",
+        "5.24"
       ],
       "status": "verified",
-      "date": "2026-09-22",
-      "scope": "Repository build output: finalized, fingerprinted assets measured locally after every build. Production-network transfer is not measured here.",
+      "date": "2026-12-23",
+      "scope": "Finalized, fingerprinted build output, measured locally after every build. The hosting entry has the sizes sent by the live site.",
       "tool": {
-        "name": "npm run build",
-        "version": "Node 20 + PandaCSS 1.12.1"
+        "name": "npm run verify:ci",
+        "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
       },
-      "summary": "The build measures the finalized pages, stylesheet and scripts after fingerprinting and writes dist/measurements.json, which also fills the homepage numbers. Pages load one shared stylesheet plus small same-origin scripts, including the head-loaded theme bootstrap that applies a saved preference before first paint.",
-      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/scripts/stats.mjs",
+      "summary": "Every build measures the finished pages, stylesheet and scripts and writes measurements.json, which also fills the figures on this site. CI fails if any of five limits is exceeded, including 16 KiB for loading the home page and 0 KiB for web fonts. Pages share one stylesheet and a few small same-origin scripts, including the theme script that applies a saved preference before first paint.",
+      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/scripts/check-budgets.mjs",
       "linked_records": [
-        {
-          "label": "PR #18",
-          "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/18"
-        },
         {
           "label": "PR #19",
           "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/19"
+        },
+        {
+          "label": "PR #28",
+          "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/28"
         }
       ]
     },
@@ -57,33 +70,42 @@
       "category": "Semantic & standards",
       "scanner_category": "Semantic & standards",
       "wsg_refs": [
-        "3.2"
+        "3.6",
+        "3.8"
       ],
       "status": "verified",
-      "date": "2026-09-22",
-      "scope": "Generated page structure and metadata for the homepage and component gallery.",
+      "date": "2026-12-23",
+      "scope": "Structure and metadata of the seven generated pages. The HTML has not been run through a markup validator.",
       "tool": {
-        "name": "npm run build",
-        "version": "Node 20 + PandaCSS 1.12.1"
+        "name": "npm run verify:ci",
+        "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
       },
-      "summary": "Generated pages include landmarks, a skip link, a single h1 per page, and a canonical URL. JSON-LD website metadata is emitted on the homepage only.",
-      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/scripts/build.mjs"
+      "summary": "Every generated page has a main landmark, a skip link, one h1 and a canonical URL. Website metadata in JSON-LD is on the home page only. Automated axe-core scans find no WCAG 2 A or AA violations on any page in light, dark or either high-contrast mode. Automated scans catch only some accessibility problems.",
+      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/scripts/shell.mjs",
+      "linked_records": [
+        {
+          "label": "PR #43",
+          "href": "https://github.com/ivanoats/verdant-wsg-demo/pull/43"
+        }
+      ]
     },
     {
       "category": "Sustainability-specific",
       "scanner_category": "Sustainability-specific",
       "wsg_refs": [
         "2.10",
-        "3.9"
+        "3.9",
+        "4.2"
       ],
       "status": "verified",
-      "date": "2026-09-22",
-      "scope": "Defaults shown in the generated pages and PandaCSS output.",
+      "date": "2026-12-23",
+      "scope": "Defaults in the design-system package and the generated pages.",
       "tool": {
-        "name": "Manual source review"
+        "name": "Manual source review and npm run verify:ci",
+        "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
       },
-      "summary": "System, Light and Dark theme preferences share one token source with prefers-color-scheme as the no-script default, and every animation is gated on prefers-reduced-motion. Reduced-data behavior is intentionally not claimed: decorative art is inline, so there is nothing optional to skip.",
-      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/panda.config.ts",
+      "summary": "System, Light and Dark preferences share one set of tokens, and the system setting applies when scripts are off. Keyframe animations run only when reduced motion is not requested, and loading previews stop after a few repeats. One 150 ms slide on the switch knob does not yet follow that setting. Pages already visited open offline. Reduced-data behavior is not claimed, because the artwork is inline and there is nothing optional to skip.",
+      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/packages/verdant-design/src/preset.mjs",
       "linked_records": [
         {
           "label": "PR #18",
@@ -99,20 +121,27 @@
       "category": "Security & maintenance",
       "scanner_category": "Security & maintenance",
       "wsg_refs": [
-        "3.2"
+        "3.12",
+        "3.13",
+        "5.10",
+        "5.12"
       ],
       "status": "open",
-      "date": "2026-09-22",
-      "scope": "Repository-managed static assets and configuration files, not human-reviewed governance or hosting assurances.",
+      "date": "2026-12-23",
+      "scope": "Repository files, the published package and the headers sent by the live site. This is not a security audit.",
       "tool": {
-        "name": "Manual source review"
+        "name": "Manual source review and live response check"
       },
-      "summary": "The repo includes CSP, HSTS, Permissions-Policy, nosniff, cache rules, robots.txt, and a sitemap. Maintenance commitments such as dependency cadence, browser support, releases and licensing are recorded as gaps in the evidence register, and deployed responses still depend on the platform applying these files as configured.",
-      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/public/_headers",
+      "summary": "The live site sends the configured security headers, including a content security policy and HSTS. The repository now has an ISC license, a browser support statement, versioned npm releases, a changelog that flags breaking changes, and a CI-tested release process. Still open: a dependency update schedule, a named backup maintainer, contribution and security-reporting guidance, and an end-of-life plan.",
+      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/wsg-evidence-register.md",
       "linked_records": [
         {
-          "label": "Evidence register",
-          "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/wsg-evidence-register.md"
+          "label": "Header rules",
+          "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/public/_headers"
+        },
+        {
+          "label": "Release process",
+          "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/RELEASING.md"
         }
       ]
     },
@@ -120,32 +149,53 @@
       "category": "UX & design",
       "scanner_category": "UX & design",
       "wsg_refs": [
+        "2.8",
         "2.10",
-        "3.9"
+        "2.11",
+        "3.10"
       ],
       "status": "verified",
-      "date": "2026-09-22",
-      "scope": "Generated form, focus, theme, and motion examples in the component gallery.",
+      "date": "2026-12-23",
+      "scope": "Form, focus, theme and motion examples in the component gallery, and layout at 320px, tested in Chromium only. Safari, real phones, screen readers, Windows contrast themes and usability sessions remain open in the validation record.",
       "tool": {
-        "name": "npm run build",
-        "version": "Node 20 + PandaCSS 1.12.1"
+        "name": "npm run verify:ci",
+        "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
       },
-      "summary": "The component gallery demonstrates labelled fields with autocomplete and inputmode, a visible focus style, no autoplay media, and system-font defaults.",
-      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/scripts/build.mjs"
+      "summary": "The gallery shows labelled fields with linked hints, autocomplete and input modes, plus required, error, read-only and disabled examples. Browser tests cover visible skip-link focus, keyboard use of the switch and theme control, text that follows the browser font size, and no sideways scrolling at 320px. Text uses system fonts and no media plays automatically.",
+      "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/tests/site.spec.mjs",
+      "linked_records": [
+        {
+          "label": "Gallery source",
+          "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/scripts/pages/components.mjs"
+        },
+        {
+          "label": "Validation record",
+          "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/VALIDATION.md"
+        }
+      ]
     },
     {
       "category": "Hosting & infrastructure",
       "scanner_category": "Hosting & infrastructure",
-      "wsg_refs": [],
+      "wsg_refs": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4"
+      ],
       "status": "open",
-      "date": "2026-09-22",
-      "scope": "Live deployment behavior outside the repository build output.",
+      "date": "2026-12-23",
+      "scope": "Responses from verdant-design.org on 2026-12-23, from one browser in one location. Headers were not counted in the sizes.",
       "tool": {
-        "name": "Not assessed in-repo"
+        "name": "Live response check and Green Web Foundation lookup"
       },
-      "summary": "The evidence register identifies Netlify as the hosting platform from the published netlify.app origin and checked-in config. Energy provenance is not independently verified by the Green Web Foundation at the review date, and CDN compression and live-response headers need external verification; the repository cannot prove deployed infrastructure outcomes on its own.",
+      "summary": "Netlify serves the site over HTTP/2. Pages, styles and scripts arrive compressed with Brotli, fingerprinted files are cached for a year, unknown addresses return a 404 page, and the old netlify.app address redirects here. The four files that load the home page came to 17.2 KiB, against 15.3 KiB in the build report, because the host compresses less tightly. Still open: the Green Web Foundation does not list this domain as green, which means renewable power is unconfirmed, not disproved.",
       "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/netlify.toml",
       "linked_records": [
+        {
+          "label": "Green Web Foundation result",
+          "href": "https://api.thegreenwebfoundation.org/api/v3/greencheck/verdant-design.org"
+        },
         {
           "label": "Evidence register",
           "href": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/wsg-evidence-register.md"
