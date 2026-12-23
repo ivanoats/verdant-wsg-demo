@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.2.1...verdant-design-v0.2.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* correct the install steps for Panda 2 ([#76](https://github.com/ivanoats/verdant-wsg-demo/issues/76)) ([589e61b](https://github.com/ivanoats/verdant-wsg-demo/commit/589e61b3e69e4b650459e6f1ff967ed93391ef8f))
+
 ## [0.2.1](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.2.0...verdant-design-v0.2.1) (2026-12-23)
 
 

@@ -38,7 +38,7 @@ export const themePrefRadioCss = css({ position: 'absolute', inset: '0', width: 
 export const themePrefTextCss = css({
   display: 'flex', alignItems: 'center', minHeight: '42px', paddingInline: { base: '2', md: '3' }, borderRadius: '7px',
   fontSize: 'label', lineHeight: 'label', fontWeight: '600', color: 'ink.muted',
-  'input:hover + &': { color: 'ink' },
+  'input:hover:not(:checked) + &': { color: 'ink' },
   'input:checked + &': { background: 'accent', color: 'accent.ink' },
   'input:focus-visible + &': { outline: '2px solid', outlineColor: 'focusRing', outlineOffset: '2px' },
   '@media (forced-colors: active)': { 'input:checked + &': { forcedColorAdjust: 'none', background: 'Highlight', color: 'HighlightText' } },

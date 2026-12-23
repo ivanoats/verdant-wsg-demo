@@ -156,7 +156,7 @@ The `foliage.*` illustration colours are decorative and are **not** contrast-ver
 | `fieldInput` | `status: success` | For `input`, `select` and `textarea`. 44px minimum; styled placeholder, focus, read-only, error and disabled states |
 | `fieldCheck` | — | For `type="checkbox"` and `type="radio"`; checked, mixed, error and disabled states |
 | `fieldChoice` | — | The label around a `fieldCheck` and its text; makes the row a 44px target |
-| `switchTrack` | `on: true` | Visual state follows `aria-checked` |
+| `switchTrack` | `on: true` | Visual state follows `aria-checked`, including in forced colors |
 | `spinner` | `preview: true` | Animates only under `prefers-reduced-motion: no-preference`, and only in `preview` |
 | `skeleton` | `preview: true` | Same bounded-motion rule |
 
