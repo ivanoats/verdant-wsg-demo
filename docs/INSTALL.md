@@ -154,7 +154,7 @@ The `foliage.*` illustration colours are decorative and are **not** contrast-ver
 | `button` | `variant: primary \| secondary` | 44px minimum target; moves 1px while pressed; toggle look follows `aria-pressed` |
 | `card` | — | Raised surface, token border and radius |
 | `fieldInput` | — | 44px minimum; styled placeholder, focus and read-only states |
-| `switchTrack` | `on: true` | Visual state follows `aria-checked` |
+| `switchTrack` | `on: true` | Visual state follows `aria-checked`, including in forced colors |
 | `spinner` | `preview: true` | Animates only under `prefers-reduced-motion: no-preference`, and only in `preview` |
 | `skeleton` | `preview: true` | Same bounded-motion rule |
 

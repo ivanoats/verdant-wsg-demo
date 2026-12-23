@@ -10,6 +10,8 @@ import { explicitThemeVars, highContrastVars, semanticColorTokens, themeOverride
 const important = (vars) =>
   Object.fromEntries(Object.entries(vars).map(([name, value]) => [name, `${value} !important`]))
 
+const forcedColors = '@media (forced-colors: active)'
+
 export const verdantPreset = definePreset({
   name: 'verdant-design',
   conditions: {
@@ -103,9 +105,27 @@ export const verdantPreset = definePreset({
             // State lives in aria-checked at runtime, so the track colour follows
             // it here (inside the recipe layer, so it outranks the base colour).
             '&[aria-checked="true"]': { _before: { background: 'accent' } },
+            // Forced colors (Windows contrast themes) drop author backgrounds,
+            // and the track is nothing but a background, so draw it with an
+            // outline and system colors. The knob's half is in globalCss.
+            [forcedColors]: {
+              _before: { forcedColorAdjust: 'none', boxSizing: 'border-box', border: '1px solid ButtonText', background: 'ButtonFace' },
+              '&[aria-checked="true"]': { _before: { borderColor: 'Highlight', background: 'Highlight' } },
+              '&:disabled': { _before: { borderColor: 'GrayText' } },
+              '&[aria-checked="true"]:disabled': { _before: { borderColor: 'GrayText', background: 'GrayText' } },
+            },
           },
           variants: {
-            on: { true: { _before: { background: 'accent' } } },
+            on: {
+              true: {
+                _before: { background: 'accent' },
+                // Variants outrank the base recipe, so repeat its disabled look.
+                [forcedColors]: {
+                  _before: { borderColor: 'Highlight', background: 'Highlight' },
+                  '&:disabled': { _before: { borderColor: 'GrayText', background: 'GrayText' } },
+                },
+              },
+            },
           },
         },
         spinner: {
@@ -240,6 +260,12 @@ export const verdantPreset = definePreset({
       '.switchTrack .knob': { transition: 'transform 150ms ease' },
     },
     '.switchTrack[aria-checked="true"] .knob': { transform: 'translateX(20px)' },
+    [forcedColors]: {
+      '.switchTrack .knob': { forcedColorAdjust: 'none', background: 'ButtonText' },
+      '.switchTrack:disabled .knob': { background: 'GrayText' },
+      '.switchTrack[aria-checked="true"] .knob': { background: 'HighlightText' },
+      '.switchTrack[aria-checked="true"]:disabled .knob': { background: 'ButtonFace' },
+    },
   },
 })
 
