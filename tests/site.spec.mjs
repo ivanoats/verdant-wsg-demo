@@ -183,7 +183,7 @@ test('the home page switch and theme control work with the keyboard', async ({ p
 })
 
 test('switches stay visible, with distinct states, in forced colors', async ({ page }) => {
-  await page.emulateMedia({ forcedColors: 'active' })
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
   await page.goto('/components')
   const look = (labelId) => page.locator(`[role=switch][aria-labelledby="${labelId}"]`).evaluate((el) => {
     const track = getComputedStyle(el, '::before')
@@ -205,6 +205,12 @@ test('switches stay visible, with distinct states, in forced colors', async ({ p
   }
   expect(on.track).not.toBe(off.track)
   expect(disabled.border).not.toBe(off.border)
+  // The "on" sample uses the "on" variant, which must not outrank the disabled look.
+  await page.locator('[role=switch][aria-labelledby="switch-state-on"]').evaluate((el) => { el.disabled = true })
+  const onDisabled = await look('switch-state-on')
+  expect(onDisabled.border).toBe(disabled.border)
+  expect(onDisabled.track).toBe(disabled.border)
+  expect(onDisabled.knob).not.toBe(onDisabled.track)
 })
 
 test('the home page install snippet matches the install guide', async ({ page }) => {
