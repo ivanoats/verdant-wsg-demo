@@ -1,5 +1,7 @@
 # Verdant on a plain HTML and CSS site
 
+This replaces steps 3 and 4 of the skill. Do steps 1 and 2 first: the owner needs the warnings, and without `before.json` there is nothing to compare at the end.
+
 Panda builds a stylesheet from calls it finds in JavaScript, TypeScript, Vue, Svelte and Astro files. It does not read class names in `.html` files. For hand-written HTML, have it emit the recipes and tokens once and use them by name. The site gains a build step for one CSS file and no JavaScript.
 
 If the HTML comes from JavaScript templates, use `css()` and the recipes in those templates instead and skip this file. The CSS will hold only what the pages use.
@@ -58,4 +60,6 @@ Verdant's CSS is in cascade layers, and any CSS outside a layer beats it whateve
 @import url('/old.css') layer(legacy);
 ```
 
-Step 4 of the skill does not apply here, because there are no Panda calls to typecheck. Search `site.css` for hex colors, pixel font sizes and `font-family` instead. Then return to step 5.
+## Find what to convert
+
+There are no Panda calls to typecheck, so search `site.css` for hex colors, pixel font sizes and `font-family` instead. Then continue with step 5 of the skill.

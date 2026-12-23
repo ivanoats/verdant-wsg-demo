@@ -105,15 +105,16 @@ async function measure(urls) {
 
         await page.setViewportSize({ width: 320, height: 800 })
         const overflowAt320 = await page.evaluate(widestOverflow)
-        const sidewaysScrollersAt320 = await page.evaluate(sidewaysScrollers)
+        const wideContainersAt320 = await page.evaluate(wideContainers)
         if (screensDir) await page.screenshot({ path: join(screensDir, `${index + 1}-${colorScheme}-320.png`) })
         result.themes[colorScheme] = {
           violations: summarise(axe.violations),
           // Axe could not decide these. Someone has to look at them.
           needsReview: summarise(axe.incomplete),
           overflowAt320,
-          // Fine for a data table or code block. Not fine for ordinary content.
-          sidewaysScrollersAt320,
+          // Scrolling is fine for a data table or code block, and cutting off is
+          // fine for decoration. Neither is fine for ordinary content.
+          wideContainersAt320,
         }
         await context.close()
       }))
@@ -164,17 +165,23 @@ function widestOverflow() {
   return Math.round(widest)
 }
 
-// Containers whose content needs sideways scrolling. `overflow-y: auto` alone
-// is enough to make one, so cut-off fields can hide here. Runs in the page.
-function sidewaysScrollers() {
-  return [...document.body.querySelectorAll('*')]
-    .filter((element) => element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0)
-    .filter((element) => ['auto', 'scroll'].includes(getComputedStyle(element).overflowX))
-    .map((element) => {
-      const name = element.getAttribute('aria-label') || element.id
-      const label = name ? ` "${name}"` : ''
-      return `<${element.localName}${label}> by ${element.scrollWidth - element.clientWidth}px`
-    })
+// Containers whose content is wider than they are. `scrolls` need sideways
+// scrolling, and `overflow-y: auto` alone is enough to cause that. `cutsOff` hide
+// the rest with `overflow: hidden` or `clip`. Runs in the page.
+function wideContainers() {
+  const found = { scrolls: [], cutsOff: [] }
+  for (const element of document.body.querySelectorAll('*')) {
+    const excess = element.scrollWidth - element.clientWidth
+    // Up to 1px wide is the usual way to hide text for screen readers only.
+    if (excess <= 1 || element.clientWidth <= 1 || !element.checkVisibility()) continue
+    const { overflowX } = getComputedStyle(element)
+    if (overflowX === 'visible') continue
+    const name = element.getAttribute('aria-label') || element.id || element.className.toString().slice(0, 60)
+    const label = name ? ` "${name}"` : ''
+    const list = ['auto', 'scroll'].includes(overflowX) ? found.scrolls : found.cutsOff
+    list.push(`<${element.localName}${label}> by ${excess}px`)
+  }
+  return found
 }
 
 function countNodes(rules) {
@@ -189,7 +196,8 @@ function print(page) {
   }
   for (const [theme, result] of Object.entries(page.themes)) {
     console.log(`  ${theme}: ${countNodes(result.violations)} axe failures, ${countNodes(result.needsReview)} to review by hand, ${result.overflowAt320}px overflow at 320px`)
-    for (const scroller of result.sidewaysScrollersAt320) console.log(`    scrolls sideways at 320px: ${scroller}`)
+    for (const container of result.wideContainersAt320.scrolls) console.log(`    scrolls sideways at 320px: ${container}`)
+    for (const container of result.wideContainersAt320.cutsOff) console.log(`    cuts off its content at 320px: ${container}`)
     for (const rule of result.violations) console.log(`    ${rule.id} x${rule.count}: ${rule.targets[0]}`)
   }
 }
@@ -197,15 +205,24 @@ function print(page) {
 async function compare(files) {
   if (files.length !== 2) fail('Usage: measure.mjs --compare before.json after.json')
   const [before, after] = await Promise.all(files.map(async (file) => JSON.parse(await readFile(insideWorkingDirectory(file), 'utf8')).pages))
-  if (before.length !== after.length) fail('The two files measure a different number of pages.')
+  // The two builds may run on different ports, so the origin is ignored.
+  const route = ({ url }) => {
+    const { pathname, search, hash } = new URL(url)
+    return `${pathname}${search}${hash}`
+  }
+  const beforeByRoute = new Map(before.map((page) => [route(page), page]))
+  const afterRoutes = new Set(after.map(route))
+  if (beforeByRoute.size !== before.length || afterRoutes.size !== after.length) fail('A page is measured twice in one file.')
+  const unmatched = [...new Set([...beforeByRoute.keys(), ...afterRoutes])].filter((key) => !beforeByRoute.has(key) || !afterRoutes.has(key))
+  if (unmatched.length > 0) fail(`Only one of the two files measures: ${unmatched.join(', ')}`)
   const row = (label, was, now, format = String) => {
     const sign = now > was ? '+' : '-'
     const change = now === was ? 'no change' : `${sign}${format(Math.abs(now - was))}`
     console.log(`| ${label} | ${format(was)} | ${format(now)} | ${change} |`)
   }
-  before.forEach((old, index) => {
-    const current = after[index]
-    console.log(`\n### ${new URL(current.url).pathname}${new URL(current.url).search}\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |`)
+  after.forEach((current) => {
+    const old = beforeByRoute.get(route(current))
+    console.log(`\n### ${route(current)}\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |`)
     row('Transfer', old.transfer.total, current.transfer.total, kib)
     for (const type of new Set([...Object.keys(old.transfer.byType), ...Object.keys(current.transfer.byType)])) {
       row(`Transfer: ${type}`, old.transfer.byType[type] ?? 0, current.transfer.byType[type] ?? 0, kib)
@@ -216,7 +233,9 @@ async function compare(files) {
       row(`Axe failures, ${theme}`, countNodes(old.themes[theme].violations), countNodes(current.themes[theme].violations))
       row(`To review by hand, ${theme}`, countNodes(old.themes[theme].needsReview), countNodes(current.themes[theme].needsReview))
       row(`Overflow at 320px, ${theme}`, old.themes[theme].overflowAt320, current.themes[theme].overflowAt320, pixels)
-      row(`Sideways scrollers at 320px, ${theme}`, old.themes[theme].sidewaysScrollersAt320.length, current.themes[theme].sidewaysScrollersAt320.length)
+      const [oldWide, currentWide] = [old, current].map((page) => page.themes[theme].wideContainersAt320)
+      row(`Containers scrolling sideways at 320px, ${theme}`, oldWide.scrolls.length, currentWide.scrolls.length)
+      row(`Containers cutting off content at 320px, ${theme}`, oldWide.cutsOff.length, currentWide.cutsOff.length)
     }
   })
 }

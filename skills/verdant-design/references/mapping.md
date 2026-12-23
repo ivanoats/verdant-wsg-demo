@@ -38,6 +38,55 @@ Only the pairings in `verifiedPairings` (exported from `@sustainablewebsites/ver
 
 Verdant has no fainter text than `ink.muted`. Where a design had three levels of gray, use size or position for the third.
 
+### Keeping a brand color
+
+Verdant sets its accent in three places: the tokens, the explicit Light/Dark choice, and the `prefers-contrast: more` styles. The last two use `!important`, so a site that overrides only the tokens turns green again in those modes, or mixes Verdant's accent with its own `accent.ink`. Override all three in `panda.config`, with the site's colors in place of these:
+
+```js
+const brand = {
+  light: { accent: '#1d4ed8', strong: '#1e3a8a', ink: '#ffffff' },
+  dark: { accent: '#93c5fd', strong: '#60a5fa', ink: '#0b1a33' },
+  // prefers-contrast: more
+  lightContrast: { accent: '#1e40af', strong: '#172554', ink: '#ffffff' },
+  darkContrast: { accent: '#bfdbfe', strong: '#93c5fd', ink: '#0b1a33' },
+}
+const vars = ({ accent, strong, ink }) => ({
+  '--colors-accent': `${accent} !important`,
+  '--colors-accent-strong': `${strong} !important`,
+  '--colors-accent-ink': `${ink} !important`,
+})
+const token = (name) => ({ value: { base: brand.light[name], _dark: brand.dark[name] } })
+
+export default defineConfig({
+  // …
+  theme: {
+    extend: {
+      semanticTokens: {
+        colors: { accent: { DEFAULT: token('accent'), strong: token('strong'), ink: token('ink') } },
+      },
+    },
+  },
+  globalCss: {
+    extend: {
+      'html[data-theme-override="light"]': vars(brand.light),
+      'html[data-theme-override="dark"]': vars(brand.dark),
+      '@media (prefers-contrast: more)': {
+        'html:not([data-theme-override])': { ...vars(brand.lightContrast), _dark: vars(brand.darkContrast) },
+        'html[data-theme-override="light"]': vars(brand.lightContrast),
+        'html[data-theme-override="dark"]': vars(brand.darkContrast),
+      },
+    },
+  },
+})
+```
+
+Verdant's contrast checks do not cover the new colors, so check each of the four sets yourself:
+
+- `ink` on `accent` and on `strong`: 4.5:1, or 7:1 in the increased-contrast sets.
+- `accent` as text on `surface.100` and `surface.200` in the same theme: 4.5:1, or 7:1.
+
+Then look at the page in all four: light and dark, each with and without increased contrast.
+
 ## Type
 
 Set both properties to the same name.

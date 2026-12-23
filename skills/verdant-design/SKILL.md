@@ -18,12 +18,12 @@ Read `package.json`, the Panda config, the global stylesheet, the layout and one
 | Site | What to do |
 | --- | --- |
 | Panda CSS, with or without Park UI or another preset | Good fit. Continue. |
-| Plain HTML and CSS | Good fit if the owner accepts a build step for the stylesheet. Follow [references/plain-html.md](references/plain-html.md) for setup, then return to step 4. |
+| Plain HTML and CSS | Good fit if the owner accepts a build step for the stylesheet. Give the warnings below and do step 2 as usual, then use [references/plain-html.md](references/plain-html.md) in place of steps 3 and 4. |
 | Tailwind, CSS-in-JS, Bootstrap, or a component library that brings its own styles | Poor fit for now. It means rewriting the styling layer. Say so, give a rough count of the files involved, and stop unless the user still wants it. |
 
 Before changing anything, tell the user about the effects they may not expect:
 
-- **Colors change.** Verdant's accent is green. If the site has a brand color, ask whether to keep it. To keep it, override `accent`, `accent.strong` and `accent.ink` for both themes, and check the contrast yourself, because Verdant's verified pairings no longer cover them.
+- **Colors change.** Verdant's accent is green. If the site has a brand color, ask whether to keep it. To keep it, follow [Keeping a brand color](references/mapping.md#keeping-a-brand-color). Changing the tokens alone is not enough: the green comes back with an explicit Light/Dark choice or increased contrast.
 - **Dark mode turns on.** Verdant follows the reader's system setting. A site that was light only will now have a dark theme, and every page needs checking in it.
 - **Controls get bigger.** Buttons and fields are at least 44px high, and field text is 16px.
 - **Web fonts go.** Verdant uses system fonts. If a font is part of the brand, ask before removing it.
@@ -36,7 +36,7 @@ Do this first, because you cannot recover the numbers later.
 
 Build the site for production and serve that build. Dev servers send far more than readers get. Use the project's own test fixtures or offline mode if it has one, so both runs see the same data.
 
-[scripts/measure.mjs](scripts/measure.mjs) records transfer size by type, axe results in both themes, content cut off at 320px, and screenshots. It needs `playwright` and `@axe-core/playwright` in the directory you run it from. If the site lacks them, install them in a temporary directory rather than adding them to the site. Match the site's Playwright version if it has one, so an installed browser can be reused.
+[scripts/measure.mjs](scripts/measure.mjs) records transfer size by type, axe results in both themes, content that overflows, scrolls sideways or is cut off at 320px, and screenshots. It needs `playwright` and `@axe-core/playwright` in the directory you run it from. If the site lacks them, install them in a temporary directory rather than adding them to the site. Match the site's Playwright version if it has one, so an installed browser can be reused.
 
 ```bash
 node <skill>/scripts/measure.mjs --out before.json --screens shots/before http://localhost:3000/ http://localhost:3000/about
