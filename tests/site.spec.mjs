@@ -210,7 +210,7 @@ test('switches stay visible, with distinct states, in forced colors', async ({ p
 test('the home page install snippet matches the install guide', async ({ page }) => {
   const guide = await readFile(new URL('../docs/INSTALL.md', import.meta.url), 'utf8')
   const command = guide.match(/^npm install -D .*$/m)[0]
-  const presets = guide.match(/^  presets: .*$/m)[0]
+  const presets = guide.match(/^ {2}presets: .*$/m)[0]
   await page.goto('/')
   const snippet = await page.locator('section[aria-labelledby="start-title"] pre').textContent()
   expect(snippet).toContain(command)
