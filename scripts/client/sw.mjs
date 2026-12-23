@@ -1,6 +1,8 @@
 // The offline shell worker, written as a template: scripts/fingerprint.mjs
 // fills in __VERSION__ and __SHELL__ after the assets are hashed.
-import { COMPONENTS_FILE, COMPONENTS_ROUTE } from '../config.mjs'
+import { COMPONENTS_FILE, COMPONENTS_ROUTE, EVIDENCE_ROUTE, GREEN_WEB_ROUTE, TOKENS_ROUTE } from '../config.mjs'
+
+const VISITED_ROUTES = [TOKENS_ROUTE, EVIDENCE_ROUTE, GREEN_WEB_ROUTE]
 
 // The service worker is written as a template: scripts/fingerprint.mjs fills
 // in __VERSION__ (a hash of every shipped file, so each deploy changes sw.js
@@ -20,9 +22,22 @@ function normalizePage(pathname) {
   if (pathname === '/' || pathname === '/index.html') return '/';
   pathname = pathname.replace(/\\/+$/, '');
   if (pathname === '${COMPONENTS_ROUTE}' || pathname === '${COMPONENTS_FILE}') return '${COMPONENTS_ROUTE}';
+  // Kept once visited, but not precached, so installing stays small.
+  var visited = pathname.replace(/\\.html$/, '');
+  if (${JSON.stringify(VISITED_ROUTES)}.indexOf(visited) !== -1) return visited;
   if (pathname === '/404' || pathname === '/404.html') return '/404.html';
   if (pathname === '/offline' || pathname === '/offline.html') return '/offline.html';
   return null;
+}
+// A page opened before this worker took over never passed through the fetch
+// handler below, so keep a copy now. Pages in the shell are already cached.
+function cacheOpenPages() {
+  return Promise.all([caches.open(CACHE), self.clients.matchAll({ type: 'window' })]).then(function (found) {
+    return Promise.all(found[1].map(function (tab) {
+      var page = normalizePage(new URL(tab.url).pathname);
+      return page && found[0].match(page).then(function (hit) { return hit || found[0].add(page); });
+    }));
+  }).catch(function () { /* offline or unavailable: the next visit caches it */ });
 }
 self.addEventListener('install', function (event) {
   // cache: 'reload' skips the HTTP cache, so the new shell is never
@@ -40,7 +55,8 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(caches.keys().then(function (keys) {
     var old = keys.filter(function (k) { return k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE; });
     return Promise.all(old.map(function (k) { return caches.delete(k); }))
-      .then(function () { return self.clients.claim(); });
+      .then(function () { return self.clients.claim(); })
+      .then(cacheOpenPages);
   }));
 });
 self.addEventListener('fetch', function (event) {

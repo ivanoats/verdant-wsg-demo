@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://verdant-wsg-demo.netlify.app/sitemap.xml
+Sitemap: https://verdant-design.org/sitemap.xml
