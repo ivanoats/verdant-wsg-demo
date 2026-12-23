@@ -156,12 +156,12 @@
       ],
       "status": "verified",
       "date": "2026-12-23",
-      "scope": "Form, focus, theme and motion examples in the component gallery, and layout at 320px, tested in Chromium only. Safari, real phones, screen readers, Windows contrast themes and usability sessions remain open in the validation record.",
+      "scope": "Form, focus, theme and motion examples in the component gallery, and layout at 320px. CI tests Chromium only. Real phones, Safari on a Mac, Android, screen readers, real Windows contrast themes and usability sessions remain open.",
       "tool": {
         "name": "npm run verify:ci",
         "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
       },
-      "summary": "The gallery shows labelled fields with linked hints, autocomplete and input modes, plus required, error, read-only and disabled examples. Browser tests cover visible skip-link focus, keyboard use of the switch and theme control, text that follows the browser font size, and no sideways scrolling at 320px. Text uses system fonts and no media plays automatically.",
+      "summary": "The gallery shows labelled fields with linked hints, autocomplete and input modes, plus required, error, read-only and disabled examples. Browser tests cover visible skip-link focus, keyboard use of the switch and theme control, text that follows the browser font size, and no sideways scrolling at 320px. Text uses system fonts and no media plays automatically. One-off checks on 2026-12-23 in the iOS Simulator (Safari, iOS 26.4) and in WebKit, the engine behind Safari, found one theme picker color bug, since fixed.",
       "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/tests/site.spec.mjs",
       "linked_records": [
         {
@@ -189,7 +189,7 @@
       "tool": {
         "name": "Live response check and Green Web Foundation lookup"
       },
-      "summary": "Netlify serves the site over HTTP/2. Pages, styles and scripts arrive compressed with Brotli, fingerprinted files are cached for a year, unknown addresses return a 404 page, and the old netlify.app address redirects here. The four files that load the home page came to 17.2 KiB, against 15.3 KiB in the build report, because the host compresses less tightly. Still open: the Green Web Foundation does not list this domain as green, which means renewable power is unconfirmed, not disproved.",
+      "summary": "Netlify serves the site over HTTP/2. Pages, styles and scripts arrive compressed with Brotli, fingerprinted files are cached for a year, unknown addresses return a 404 page, and the old netlify.app address redirects here. The four files that load the home page came to 17.2 KiB, against 15.3 KiB in the report for the same build, because the host compresses less tightly. Still open: the Green Web Foundation does not list this domain as green, which means renewable power is unconfirmed, not disproved.",
       "evidence_link": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/netlify.toml",
       "linked_records": [
         {
