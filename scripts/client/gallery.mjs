@@ -1,5 +1,6 @@
-// Gallery motion previews: deferred, DOM-dependent, and bounded to a finite
-// run so the loading specimens never animate indefinitely.
+// The gallery's deferred, DOM-dependent behavior: motion previews, bounded to a
+// finite run so the loading specimens never animate indefinitely, and the copy
+// buttons on the code examples.
 import {
   skeletonNarrowCss, skeletonNarrowPreviewCss, skeletonWideCss,
   skeletonWidePreviewCss, spinnerCss, spinnerPreviewCss,
@@ -57,5 +58,38 @@ export const motionPreviewJs = `(function () {
     }
   }
   syncReducedMotionStatus();
+})();
+`
+
+// Each button copies the <pre> in its own <figure>. If the browser refuses
+// clipboard access, the code is selected instead so the reader can copy it.
+export const copyCodeJs = `(function () {
+  var status = document.getElementById("copy-status");
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    var label = btn.firstElementChild;
+    var name = btn.lastElementChild.textContent.trim();
+    var code = btn.closest("figure").querySelector("code");
+    var timer = 0;
+    function report(text, message) {
+      window.clearTimeout(timer);
+      label.textContent = text;
+      status.textContent = message;
+      timer = window.setTimeout(function () {
+        label.textContent = "Copy";
+        status.textContent = "";
+      }, 4000);
+    }
+    function selectCode() {
+      window.getSelection().selectAllChildren(code);
+      report("Selected", "Copying was blocked. The " + name + " is selected, so you can copy it yourself.");
+    }
+    btn.hidden = false;
+    btn.addEventListener("click", function () {
+      if (!navigator.clipboard) return selectCode();
+      navigator.clipboard.writeText(code.textContent).then(function () {
+        report("Copied", "Copied the " + name + ".");
+      }, selectCode);
+    });
+  });
 })();
 `
