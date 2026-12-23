@@ -225,7 +225,7 @@ const startLinkCss = css({
 })
 const startArtCss = css({ position: 'absolute', right: '0', bottom: '0', width: '600px', maxWidth: '100%', pointerEvents: 'none', '& svg': { display: 'block', width: '100%', height: 'auto' } })
 // Keep in step with docs/INSTALL.md.
-const configSnippet = `${INSTALL_COMMAND}
+const configSnippet = `${INSTALL_COMMAND} @pandacss/dev @pandacss/preset-base @pandacss/preset-panda
 
 // panda.config.ts
 import { defineConfig } from '@pandacss/dev'
@@ -233,7 +233,7 @@ import { verdantPreset } from '@sustainablewebsites/verdant-design'
 
 export default defineConfig({
   preflight: true,
-  presets: ['@pandacss/dev/presets', verdantPreset],
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', verdantPreset],
   include: ['./src/**/*.{js,jsx,ts,tsx}'],
   outdir: 'styled-system',
 })`

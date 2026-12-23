@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 import { highContrastTokens, themeTokens } from '@sustainablewebsites/verdant-design/theme'
 
@@ -179,6 +180,41 @@ test('the home page switch and theme control work with the keyboard', async ({ p
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('#theme-pref-light')).toBeChecked()
   await expect.poll(() => rootAttr(page, 'data-theme-override')).toBe('light')
+})
+
+test('switches stay visible, with distinct states, in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/components')
+  const look = (labelId) => page.locator(`[role=switch][aria-labelledby="${labelId}"]`).evaluate((el) => {
+    const track = getComputedStyle(el, '::before')
+    const knob = getComputedStyle(el.querySelector('.knob'))
+    return {
+      canvas: getComputedStyle(document.body).backgroundColor,
+      border: track.borderTopStyle === 'solid' ? track.borderTopColor : null,
+      track: track.backgroundColor,
+      knob: knob.backgroundColor,
+    }
+  })
+  const off = await look('switch-state-off')
+  const on = await look('switch-state-on')
+  const disabled = await look('switch-state-disabled')
+  for (const state of [off, on, disabled]) {
+    expect(state.border).not.toBeNull()
+    expect(state.border).not.toBe(state.canvas)
+    expect(state.knob).not.toBe(state.track)
+  }
+  expect(on.track).not.toBe(off.track)
+  expect(disabled.border).not.toBe(off.border)
+})
+
+test('the home page install snippet matches the install guide', async ({ page }) => {
+  const guide = await readFile(new URL('../docs/INSTALL.md', import.meta.url), 'utf8')
+  const command = guide.match(/^npm install -D .*$/m)[0]
+  const presets = guide.match(/^  presets: .*$/m)[0]
+  await page.goto('/')
+  const snippet = await page.locator('section[aria-labelledby="start-title"] pre').textContent()
+  expect(snippet).toContain(command)
+  expect(snippet).toContain(presets)
 })
 
 const cachedPages = (page) => page.evaluate(async () => {
