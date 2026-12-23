@@ -30,8 +30,10 @@ version. Changes outside the package directory do not trigger a package release.
 
 On pushes to `main`, release-please opens or updates a release PR containing the
 package version, package changelog, root lockfile workspace version, and release
-manifest. The manifest starts at the existing `0.1.0`; `bootstrap-sha` marks its
-baseline so historical commits are not released again.
+manifest. (The lockfile's path in `release-please-config.json` starts with `/`
+because paths there are otherwise relative to the package folder.) The manifest
+starts at the existing `0.1.0`; `bootstrap-sha` marks its baseline so historical
+commits are not released again.
 
 Review and merge that PR to create a GitHub release and a tag such as
 `verdant-design-v0.2.0`. In the same workflow run, the publish job checks out that

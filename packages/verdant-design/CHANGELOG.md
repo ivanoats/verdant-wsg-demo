@@ -3,6 +3,21 @@
 ## [0.2.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.1.1...verdant-design-v0.2.0) (2026-12-23)
 
 
+### ⚠ BREAKING CHANGES
+
+* Verdant now sets Panda's `dark` condition under `conditions.extend`, so a plain `conditions.dark` in your own config no longer has any effect ([#57](https://github.com/ivanoats/verdant-wsg-demo/issues/57)). If you set your own `dark` condition, move it under `extend`:
+
+  ```js
+  // Before
+  conditions: { dark: '.dark &' }
+
+  // After
+  conditions: { extend: { dark: '.dark &' } }
+  ```
+
+  If you don't set one, nothing changes.
+
+
 ### Features
 
 * add label colors for solid status backgrounds ([#55](https://github.com/ivanoats/verdant-wsg-demo/issues/55)) ([344bfb3](https://github.com/ivanoats/verdant-wsg-demo/commit/344bfb31f8f97cac99f0660646992b6a8bbeab07)), closes [#54](https://github.com/ivanoats/verdant-wsg-demo/issues/54)
