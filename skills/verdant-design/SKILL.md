@@ -52,19 +52,14 @@ Run the site's own tests now as well. If one is flaky before the conversion, you
 npm install -D @sustainablewebsites/verdant-design
 ```
 
-The right preset list depends on the installed major version of `@pandacss/dev`:
-
 ```js
-// Panda 2 (npm's latest). It adds no presets of its own, and
-// '@pandacss/dev/presets' no longer exists, so that entry fails to resolve.
 presets: ['@pandacss/preset-base', verdantPreset],
 theme: { extend: { breakpoints: { sm: '40rem', md: '48rem', lg: '64rem' } } },
+// Panda 2 only
 optimize: { removeUnusedTokens: true, removeUnusedKeyframes: true },
-
-// Panda 1
-presets: ['@pandacss/dev/presets', verdantPreset],
 ```
 
+- This preset list works on Panda 1 and 2. Panda 2 adds no presets of its own, and `'@pandacss/dev/presets'`, common in Panda 1 configs, no longer resolves there.
 - Install `@pandacss/preset-base` at the same version as `@pandacss/dev`.
 - Keep the `breakpoints`. Verdant's `container` pattern uses `md`, and without it that rule silently does nothing.
 - Leave `removeUnusedTokens` off if hand-written CSS reads the variables, such as `var(--colors-accent)`. Panda only sees its own calls.

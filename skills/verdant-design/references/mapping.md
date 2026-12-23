@@ -15,7 +15,7 @@ These come from Panda's own token preset or from the preset you are replacing. W
 | Color scales | `gray.500`, `blue.9`, `colorPalette.9` | A semantic color below |
 | `zIndex` tokens | `modal`, `dropdown` | A number |
 
-If a site relies on many of these, adding `@pandacss/preset-panda` before Verdant (Panda 2) keeps them working. The cost is a second scale that new code can drift back to.
+If a site relies on many of these, adding `@pandacss/preset-panda` before Verdant keeps them working. The cost is a second scale that new code can drift back to.
 
 ## Color
 

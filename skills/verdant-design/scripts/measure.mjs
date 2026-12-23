@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Measures pages before and after a conversion, so the difference is reported
 // from numbers rather than impressions.
 //
@@ -9,6 +8,8 @@
 // directory. Install them outside the site being converted if it does not
 // already use them, and run this script from there.
 //
+// Every file it reads or writes must be inside the current directory.
+//
 // A setup module may export:
 //   beforeLoad({ context, page })  stub third parties, set cookies
 //   afterLoad({ page })            open a menu, fill a form
@@ -17,7 +18,7 @@
 // two builds on one machine, not field data and not a conformance result.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -32,9 +33,18 @@ const { values, positionals } = parseArgs({
 })
 
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`
+const pixels = (count) => `${count}px`
 const fail = (message) => {
-  console.error(message)
-  process.exit(1)
+  throw new Error(message)
+}
+
+// An agent usually fills in these arguments, so a wrong path must not be able to
+// overwrite or run something elsewhere on the machine.
+function insideWorkingDirectory(path) {
+  const absolute = resolve(process.cwd(), path)
+  const fromHere = relative(process.cwd(), absolute)
+  if (fromHere.startsWith('..') || isAbsolute(fromHere)) fail(`${path} is outside ${process.cwd()}`)
+  return absolute
 }
 
 if (values.compare) await compare(positionals)
@@ -44,6 +54,8 @@ async function measure(urls) {
   if (urls.length === 0 || !values.out) {
     fail('Usage: measure.mjs --out result.json [--screens dir] [--setup setup.mjs] URL...')
   }
+  const outFile = insideWorkingDirectory(values.out)
+  const screensDir = values.screens && insideWorkingDirectory(values.screens)
   const require = createRequire(join(process.cwd(), 'noop.js'))
   const load = async (name) => {
     try {
@@ -56,8 +68,8 @@ async function measure(urls) {
   const chromium = playwright.chromium ?? playwright.default.chromium
   const axeModule = await load('@axe-core/playwright')
   const AxeBuilder = axeModule.AxeBuilder ?? axeModule.default?.AxeBuilder ?? axeModule.default
-  const setup = values.setup ? await import(pathToFileURL(resolve(values.setup)).href) : {}
-  if (values.screens) await mkdir(values.screens, { recursive: true })
+  const setup = values.setup ? await import(pathToFileURL(insideWorkingDirectory(values.setup)).href) : {}
+  if (screensDir) await mkdir(screensDir, { recursive: true })
 
   const browser = await chromium.launch()
   const pages = []
@@ -75,7 +87,7 @@ async function measure(urls) {
         const response = await page.goto(url, { waitUntil: 'load' })
         if (!response?.ok()) fail(`${url} answered ${response?.status()}`)
         // Pages that poll never go idle, so give up quietly after a while.
-        await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {})
+        await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => null)
         // Taken before afterLoad, so interaction cost stays out of page weight.
         if (colorScheme === 'light') {
           result.transfer = transfer()
@@ -89,12 +101,12 @@ async function measure(urls) {
         const summarise = (rules) => rules.map(({ id, impact, nodes }) => ({
           id, impact, count: nodes.length, targets: nodes.slice(0, 8).map((node) => node.target.join(' ')),
         }))
-        if (values.screens) await page.screenshot({ path: join(values.screens, `${index + 1}-${colorScheme}.png`) })
+        if (screensDir) await page.screenshot({ path: join(screensDir, `${index + 1}-${colorScheme}.png`) })
 
         await page.setViewportSize({ width: 320, height: 800 })
         const overflowAt320 = await page.evaluate(widestOverflow)
         const sidewaysScrollersAt320 = await page.evaluate(sidewaysScrollers)
-        if (values.screens) await page.screenshot({ path: join(values.screens, `${index + 1}-${colorScheme}-320.png`) })
+        if (screensDir) await page.screenshot({ path: join(screensDir, `${index + 1}-${colorScheme}-320.png`) })
         result.themes[colorScheme] = {
           violations: summarise(axe.violations),
           // Axe could not decide these. Someone has to look at them.
@@ -110,7 +122,7 @@ async function measure(urls) {
   } finally {
     await browser.close()
   }
-  await writeFile(values.out, `${JSON.stringify({ measuredAt: new Date().toISOString(), pages }, null, 2)}\n`)
+  await writeFile(outFile, `${JSON.stringify({ measuredAt: new Date().toISOString(), pages }, null, 2)}\n`)
   for (const page of pages) print(page)
 }
 
@@ -159,8 +171,9 @@ function sidewaysScrollers() {
     .filter((element) => element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0)
     .filter((element) => ['auto', 'scroll'].includes(getComputedStyle(element).overflowX))
     .map((element) => {
-      const name = element.getAttribute('aria-label') ?? element.id
-      return `<${element.localName}${name ? ` "${name}"` : ''}> by ${element.scrollWidth - element.clientWidth}px`
+      const name = element.getAttribute('aria-label') || element.id
+      const label = name ? ` "${name}"` : ''
+      return `<${element.localName}${label}> by ${element.scrollWidth - element.clientWidth}px`
     })
 }
 
@@ -183,27 +196,27 @@ function print(page) {
 
 async function compare(files) {
   if (files.length !== 2) fail('Usage: measure.mjs --compare before.json after.json')
-  const [before, after] = await Promise.all(files.map(async (file) => JSON.parse(await readFile(file, 'utf8')).pages))
+  const [before, after] = await Promise.all(files.map(async (file) => JSON.parse(await readFile(insideWorkingDirectory(file), 'utf8')).pages))
   if (before.length !== after.length) fail('The two files measure a different number of pages.')
-  const row = (label, a, b, format = String) => {
-    const delta = b - a
-    const change = delta === 0 ? 'no change' : `${delta > 0 ? '+' : '-'}${format(Math.abs(delta))}`
-    console.log(`| ${label} | ${format(a)} | ${format(b)} | ${change} |`)
+  const row = (label, was, now, format = String) => {
+    const sign = now > was ? '+' : '-'
+    const change = now === was ? 'no change' : `${sign}${format(Math.abs(now - was))}`
+    console.log(`| ${label} | ${format(was)} | ${format(now)} | ${change} |`)
   }
-  before.forEach((a, index) => {
-    const b = after[index]
-    console.log(`\n### ${new URL(b.url).pathname}${new URL(b.url).search}\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |`)
-    row('Transfer', a.transfer.total, b.transfer.total, kib)
-    for (const type of new Set([...Object.keys(a.transfer.byType), ...Object.keys(b.transfer.byType)])) {
-      row(`Transfer: ${type}`, a.transfer.byType[type] ?? 0, b.transfer.byType[type] ?? 0, kib)
+  before.forEach((old, index) => {
+    const current = after[index]
+    console.log(`\n### ${new URL(current.url).pathname}${new URL(current.url).search}\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |`)
+    row('Transfer', old.transfer.total, current.transfer.total, kib)
+    for (const type of new Set([...Object.keys(old.transfer.byType), ...Object.keys(current.transfer.byType)])) {
+      row(`Transfer: ${type}`, old.transfer.byType[type] ?? 0, current.transfer.byType[type] ?? 0, kib)
     }
-    row('Requests', a.transfer.requests, b.transfer.requests)
-    row('Elements', a.elements, b.elements)
+    row('Requests', old.transfer.requests, current.transfer.requests)
+    row('Elements', old.elements, current.elements)
     for (const theme of ['light', 'dark']) {
-      row(`Axe failures, ${theme}`, countNodes(a.themes[theme].violations), countNodes(b.themes[theme].violations))
-      row(`To review by hand, ${theme}`, countNodes(a.themes[theme].needsReview), countNodes(b.themes[theme].needsReview))
-      row(`Overflow at 320px, ${theme}`, a.themes[theme].overflowAt320, b.themes[theme].overflowAt320, (value) => `${value}px`)
-      row(`Sideways scrollers at 320px, ${theme}`, a.themes[theme].sidewaysScrollersAt320.length, b.themes[theme].sidewaysScrollersAt320.length)
+      row(`Axe failures, ${theme}`, countNodes(old.themes[theme].violations), countNodes(current.themes[theme].violations))
+      row(`To review by hand, ${theme}`, countNodes(old.themes[theme].needsReview), countNodes(current.themes[theme].needsReview))
+      row(`Overflow at 320px, ${theme}`, old.themes[theme].overflowAt320, current.themes[theme].overflowAt320, pixels)
+      row(`Sideways scrollers at 320px, ${theme}`, old.themes[theme].sidewaysScrollersAt320.length, current.themes[theme].sidewaysScrollersAt320.length)
     }
   })
 }
