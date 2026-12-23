@@ -48,7 +48,8 @@ export const verdantPreset = definePreset({
             minHeight: '44px', paddingBlock: '2', paddingInline: '4', borderRadius: 'md', border: '1px solid transparent',
             cursor: 'pointer', outlineOffset: '2px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecorationLine: 'none',
             _motionSafe: { transition: 'background-color 120ms ease, border-color 120ms ease' },
-            _disabled: { opacity: '0.5', cursor: 'not-allowed' },
+            _active: { transform: 'translateY(1px)' },
+            _disabled: { opacity: '0.5', cursor: 'not-allowed', transform: 'none' },
           },
           variants: {
             variant: {
