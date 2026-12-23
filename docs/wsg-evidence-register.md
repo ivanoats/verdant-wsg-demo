@@ -28,8 +28,8 @@ Sources are cited by file and named section rather than line numbers, so they st
 - **R9** `scripts/stats.mjs` and `public/measurements.schema.json` — finalized byte measurements written to `dist/measurements.json`
 - **R10** `scripts/fingerprint.mjs` and `public/offline-cache.json` — hashed asset names and the published offline-cache contract
 - **R11** Repository tree review on 2026-09-22: no `LICENSE`, `CONTRIBUTING.md` or Git tags were present in the checked-out repository.
-- **R12** `public/sitemap.xml` and the canonical `<link>` emitted by `page()` in `scripts/build.mjs` — the site's published origin, `https://verdant-wsg-demo.netlify.app`
-- **R13** `packages/verdant-design/src/theme.mjs` and `packages/verdant-design/src/tokens.mjs` — the single token source; `scripts/pages/home.mjs` (using `scripts/lib/contrast.mjs`) — the build-time contrast checks for every verified pairing
+- **R12** `public/sitemap.xml` and the canonical `<link>` emitted by `page()` in `scripts/build.mjs` — the site's published origin. It was `https://verdant-wsg-demo.netlify.app` at the 2026-09-22 review and is `https://verdant-design.org` since 2026-12-22; the `netlify.app` address is still the provider-assigned name
+- **R13** `packages/verdant-design/src/theme.mjs` and `packages/verdant-design/src/tokens.mjs` — the single token source; `scripts/lib/pairings.mjs` (using `scripts/lib/contrast.mjs`) — the build-time contrast checks for every verified pairing
 
 ### Public sources
 
@@ -66,7 +66,7 @@ Sources are cited by file and named section rather than line numbers, so they st
 ## Hosting provenance notes
 
 1. **What is currently verifiable**
-   - The repository publishes `https://verdant-wsg-demo.netlify.app` as the site's origin, in `public/sitemap.xml` and in every page's canonical URL. That is a `netlify.app` hostname, which Netlify documents as its default provider-managed subdomain for deployed sites, and `netlify.toml` and `public/_headers` match documented Netlify deployment features. This is enough to identify the hosting platform, but not its electricity source. (R4, R5, R12, P2, P3, P4)
+   - At the review date the repository published `https://verdant-wsg-demo.netlify.app` as the site's origin (now `https://verdant-design.org`), in `public/sitemap.xml` and in every page's canonical URL. The original is a `netlify.app` hostname, which Netlify documents as its default provider-managed subdomain for deployed sites, and `netlify.toml` and `public/_headers` match documented Netlify deployment features. This is enough to identify the hosting platform, but not its electricity source. (R4, R5, R12, P2, P3, P4)
 2. **What is not currently verifiable from this repository**
    - The repo does not include a captured Green Web Foundation result, provider-issued renewable-energy evidence, or a hosting contract. The repository therefore cannot prove green hosting provenance on its own. (R11, P5, P6)
 3. **How to describe missing third-party verification**

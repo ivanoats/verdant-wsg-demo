@@ -22,22 +22,24 @@ export const radiiTokens = {
   full: '999px',
 }
 
+// Type is in rem so text follows the reader's browser font-size setting. At the
+// default 16px root these are 32/40, 24/32, 20/28, 16/24, 14/20 and 13/16.
 export const fontSizeTokens = {
-  displayLg: '32px',
-  displayMd: '24px',
-  displaySm: '20px',
-  body: '16px',
-  bodySm: '14px',
-  label: '13px',
+  displayLg: '2rem',
+  displayMd: '1.5rem',
+  displaySm: '1.25rem',
+  body: '1rem',
+  bodySm: '0.875rem',
+  label: '0.8125rem',
 }
 
 export const lineHeightTokens = {
-  displayLg: '40px',
-  displayMd: '32px',
-  displaySm: '28px',
-  body: '24px',
-  bodySm: '20px',
-  label: '16px',
+  displayLg: '2.5rem',
+  displayMd: '2rem',
+  displaySm: '1.75rem',
+  body: '1.5rem',
+  bodySm: '1.25rem',
+  label: '1rem',
 }
 
 const includeExisting = (keys) => keys.filter((key) => key in themeTokens)
@@ -74,9 +76,9 @@ const pairingRows = [
   ['text', 'Links and accents on raised surface', 'accent', 'surface.200', 4.5, 'Links and accent text inside cards and bands.'],
   ['text', 'Primary button label', 'accent.ink', 'accent', 4.5, 'Default primary action styling.'],
   ['text', 'Primary button label on hover', 'accent.ink', 'accent.strong', 4.5, 'Hover state for the primary action.'],
-  ['text', 'Positive status on raised surface', 'positive', 'surface.200', 4.5, 'Success status inside cards, e.g. the scorecard.'],
+  ['text', 'Positive status on raised surface', 'positive', 'surface.200', 4.5, 'Success status inside cards, e.g. a passing check.'],
   ['text', 'Info status on raised surface', 'info', 'surface.200', 4.5, 'Neutral guidance or sample-only notes inside cards.'],
-  ['text', 'Warning status on raised surface', 'warning', 'surface.200', 4.5, 'Non-blocking cautions inside cards, e.g. open items on the scorecard.'],
+  ['text', 'Warning status on raised surface', 'warning', 'surface.200', 4.5, 'Non-blocking cautions inside cards, e.g. open evidence items.'],
   ['text', 'Critical status on raised surface', 'critical', 'surface.200', 4.5, 'Errors, failures and destructive actions only.'],
   ['functional', 'Control border on site canvas', 'border.control', 'surface.100', 3, 'Input, secondary button and switch-track outlines on the page background.'],
   ['functional', 'Control border on raised surface', 'border.control', 'surface.200', 3, 'Input and secondary button outlines on the raised surface.'],
@@ -113,8 +115,9 @@ export const publicTokenScope = {
       'Responsive rules use Panda defaults (`base`, `sm`, `md`, `lg`) because Verdant does not publish a custom breakpoint token scale.',
     ],
     pageSpecific: [
-      'Hero wordmark: 56px at base and 88px from `md` upward; this is page artwork, not a reusable type token.',
-      'Components and 404 page titles: 40px at base and 56px from `md` upward; also page-specific, not public tokens.',
+      'Home headline: 2.5rem at base and 3.5rem from `lg` upward; page-specific, not a reusable type token.',
+      'Home section headings: `displayLg` at base and 2.5rem from `md` upward; also page-specific.',
+      'Titles on other pages: 2.5rem at base and 3.5rem from `md` upward; also page-specific.',
     ],
   },
 }

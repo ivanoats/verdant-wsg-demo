@@ -1,8 +1,8 @@
 # Verdant — WSG-aligned demo site
 
-A small static site that puts the [Verdant design system](https://verdant-design.org/) on the web as a lightweight implementation demo for the W3C [Web Sustainability Guidelines](https://w3c.github.io/sustainableweb-wsg/). The homepage scorecard is generated from the saved [`public/wsg-evidence.json`](public/wsg-evidence.json) record rather than presented as a live conformance audit; the dated evidence register, hosting-provenance notes, and unresolved owner decisions live in [`docs/wsg-evidence-register.md`](docs/wsg-evidence-register.md).
+A small static site that puts the [Verdant design system](https://verdant-design.org/) on the web as a lightweight implementation demo for the W3C [Web Sustainability Guidelines](https://w3c.github.io/sustainableweb-wsg/). The `/evidence` page is generated from the saved [`public/wsg-evidence.json`](public/wsg-evidence.json) record rather than presented as a live conformance audit; the dated evidence register, hosting-provenance notes, and unresolved owner decisions live in [`docs/wsg-evidence-register.md`](docs/wsg-evidence-register.md).
 
-The home page promotes the system; `/components` is the public component-gallery route, backed by the generated `components.html` file. Both are styled entirely with [PandaCSS](https://panda-css.com): the design system itself lives in the `@sustainablewebsites/verdant-design` package, and a small build script generates the HTML so Panda can statically extract the styles those pages reference — no browser-side CSS-in-JS runtime and no broad pre-generated utility bundle.
+The home page promotes the system; `/components` is the public component-gallery route, backed by the generated `components.html` file. `/tokens` lists every token and approved color pairing, and `/evidence` holds the page measurements and the dated guideline record. They are all styled entirely with [PandaCSS](https://panda-css.com): the design system itself lives in the `@sustainablewebsites/verdant-design` package, and a small build script generates the HTML so Panda can statically extract the styles those pages reference — no browser-side CSS-in-JS runtime and no broad pre-generated utility bundle.
 
 ## Using Verdant in your own project
 
@@ -20,7 +20,7 @@ npm install -D @sustainablewebsites/verdant-design
 | --- | --- |
 | `packages/verdant-design/` | The design system: tokens, semantic colours, recipes, layout patterns, theme contract. An npm workspace this site consumes like any other project would |
 | `content/*.md` | Prose pages. Markdown with frontmatter; rendered through `scripts/lib/markdown.mjs` |
-| `scripts/pages/` | One module per route (`home`, `components`, `green-web`, `status`) |
+| `scripts/pages/` | One module per route (`home`, `components`, `tokens`, `evidence`, `green-web`, `status`) |
 | `scripts/styles.mjs` | Shared style bindings — page chrome, type scale, prose |
 | `scripts/shell.mjs` | The page shell: header, nav, breadcrumb, footer, `<head>` |
 | `scripts/client/` | Browser-side scripts: theme toggle, gallery previews, service worker |
@@ -106,14 +106,14 @@ Tradeoffs:
 - `scripts/check-budgets.mjs` compares the finalized `dist/measurements.json` against the reviewed limits in `ci/budgets.json`, totals any web-font files in `dist/` against `webFontsKiB` (0 by default), and writes `artifacts/ci-audit.json`.
 - `tests/service-worker.test.mjs` and `tests/measurements.test.mjs` check the production worker, the published offline-cache contract and the measurement report against its schema.
 - `tests/site.spec.mjs` (Playwright, Chromium) checks behavior in a real browser against `scripts/serve-dist.mjs`: field hints and placeholder contrast, prose-link underlines, skip-link focus, no horizontal scroll at 320px, theme persistence and live System mode, and the bounded, reduced-motion-safe loading preview.
-- `tests/a11y.spec.mjs` runs [axe-core](https://github.com/dequelabs/axe-core) on every page (`/`, `/components`, the 404 and the offline page) for WCAG 2.x A and AA rules, in light, dark and both high-contrast modes.
+- `tests/a11y.spec.mjs` runs [axe-core](https://github.com/dequelabs/axe-core) on every page (`/`, `/components`, `/tokens`, `/evidence`, `/green-web`, the 404 and the offline page) for WCAG 2.x A and AA rules, in light, dark and both high-contrast modes.
 - `tests/visual.spec.mjs` screenshots each gallery specimen in light, dark and high contrast and compares it with the baselines in `tests/__screenshots__`. Baselines are rendered on the pinned `ubuntu-24.04` runner, so these tests are skipped locally unless `VISUAL=1`. When a visual change is intended, add the `update-screenshots` label to the PR. `.github/workflows/update-screenshots.yml` then re-renders the baselines and commits them to the branch, where the image diff is reviewed like code.
 
 The run uploads the measurement report, its schema, the offline-cache contract, the audit and, on failure, Playwright's `test-results/` (including expected/actual/diff images) as artifacts. Assistive-technology, cross-device and usability checks stay manual and are tracked in [`VALIDATION.md`](./VALIDATION.md).
 
 ### Budget rationale
 
-`ci/budgets.json` records the 2026-09-22 baselines from `dist/measurements.json` with modest headroom above each. A budget failure means the change added weight; raise a limit only in a reviewed change that says why.
+`ci/budgets.json` records the reviewed baselines from `dist/measurements.json` with modest headroom above each. A budget failure means the change added weight; raise a limit only in a reviewed change that says why.
 
 ## Custom web fonts: the off-ramp
 
@@ -168,7 +168,7 @@ Verdant's default is the system font stack (`system-ui` for text, `ui-monospace`
 - Content-hashed CSS/JS under `/assets/` (`scripts/fingerprint.mjs`), cached for a year; pages are network-first in the service worker, so a deploy never mixes new HTML with old CSS
 - No third-party scripts, no analytics, no web fonts, no icon font
 - "Geometric growth" art (`scripts/art.mjs`): inline SVG built from the system's own shapes, every fill a color token, so it recolors with the theme and costs no requests; it grows in once, only when motion is allowed
-- `scripts/stats.mjs` measures finalized assets on every build, writes `dist/measurements.json` plus `dist/measurements.schema.json` for CI budgets, and updates the home-page summary without hand-typed numbers
+- `scripts/stats.mjs` measures finalized assets on every build, writes `dist/measurements.json` plus `dist/measurements.schema.json` for CI budgets, and fills in the figures on the home page and `/evidence` without hand-typed numbers
 
 ## Offline cache strategy
 
@@ -182,7 +182,7 @@ The production worker precaches only the tiny offline shell:
 - `/favicon.svg`
 - hashed `/assets/*.css` and `/assets/*.js`
 
-That eager list is intentionally small because there are only two navigable pages to keep available on a cold offline first visit after installation.
+That eager list is intentionally small so installing the worker stays cheap: it covers the two main pages on a cold offline first visit. `/tokens`, `/evidence` and `/green-web` are cached when someone visits them, and work offline after that.
 
 `/components` is the public route and the homepage link users follow first. The worker normalizes both `/components` and `/components.html` onto that public cache key, so installation does not download the gallery twice under alias URLs. Online navigations stay network-first and refresh the canonical cached page; offline misses that do not map to a known route fall back to the dedicated offline page instead of silently showing the homepage at the wrong URL.
 

@@ -7,13 +7,15 @@
 // chrome in ./shell.mjs, shared style bindings in ./styles.mjs, and the
 // browser-side scripts in ./client.
 import { writeFileSync, mkdirSync } from 'node:fs'
-import { COMPONENTS_ROUTE, GREEN_WEB_ROUTE } from './config.mjs'
+import { COMPONENTS_ROUTE, EVIDENCE_ROUTE, GREEN_WEB_ROUTE, SITE, TOKENS_ROUTE } from './config.mjs'
 import { copyDir, minifyHtml } from './lib/html.mjs'
 import { page } from './shell.mjs'
 import {
-  heroHtml, statsHtml, stagesHtml, paletteHtml, tokensHtml, scoreHtml, pandaHtml, ctaHtml,
+  heroHtml, statsHtml, showcaseHtml, stagesHtml, paletteHtml, evidenceHtml, startHtml,
 } from './pages/home.mjs'
 import { componentsBody } from './pages/components.mjs'
+import { evidenceBody } from './pages/evidence.mjs'
+import { tokensBody } from './pages/tokens.mjs'
 import { greenWebBody, greenWebMeta } from './pages/green-web.mjs'
 import { notFoundBody, offlineBody } from './pages/status.mjs'
 import { themeToggleJs } from './client/theme-toggle.mjs'
@@ -39,9 +41,9 @@ writeFileSync('dist/index.html', minifyHtml(page({
     '@type': 'WebSite',
     name: 'Verdant',
     description: 'A lightweight design-system starter with defaults aligned to selected Web Sustainability Guidelines.',
-    url: 'https://verdant-wsg-demo.netlify.app/',
+    url: `${SITE}/`,
   },
-  bodyHtml: heroHtml + statsHtml + stagesHtml + paletteHtml + tokensHtml + scoreHtml + pandaHtml + ctaHtml,
+  bodyHtml: heroHtml + statsHtml + showcaseHtml + stagesHtml + paletteHtml + evidenceHtml + startHtml,
 })))
 
 writeFileSync('dist/components.html', minifyHtml(page({
@@ -52,6 +54,24 @@ writeFileSync('dist/components.html', minifyHtml(page({
   crumb: 'Components',
   bodyHtml: componentsBody,
   scripts: ['/gallery.js'],
+})))
+
+writeFileSync('dist/tokens.html', minifyHtml(page({
+  title: 'Tokens — Verdant',
+  description: 'Every Verdant color in light and dark, the text and border pairings checked for contrast, and the spacing, corner, type and layout tokens.',
+  path: TOKENS_ROUTE,
+  active: 'tokens',
+  crumb: 'Tokens',
+  bodyHtml: tokensBody,
+})))
+
+writeFileSync('dist/evidence.html', minifyHtml(page({
+  title: 'Evidence — Verdant',
+  description: 'How Verdant measures its page weight, and a dated record of which Web Sustainability Guidelines defaults are verified and which are still open.',
+  path: EVIDENCE_ROUTE,
+  active: 'evidence',
+  crumb: 'Evidence',
+  bodyHtml: evidenceBody,
 })))
 
 writeFileSync('dist/green-web.html', minifyHtml(page({
@@ -79,4 +99,4 @@ writeFileSync('dist/offline.html', minifyHtml(page({
   bodyHtml: offlineBody,
 })))
 
-console.log('Wrote dist/index.html, dist/components.html, dist/green-web.html, dist/404.html, dist/offline.html')
+console.log('Wrote dist/index.html, dist/components.html, dist/tokens.html, dist/evidence.html, dist/green-web.html, dist/404.html, dist/offline.html')
