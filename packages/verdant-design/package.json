@@ -1,7 +1,7 @@
 {
   "name": "@sustainablewebsites/verdant-design",
-  "version": "0.2.0",
-  "description": "A Green Web Design System with Sustainable Defaults following W3C WSG guidelines",
+  "version": "0.2.1",
+  "description": "Verdant: a green web design system with sustainable defaults, following the W3C Web Sustainability Guidelines (WSG)",
   "type": "module",
   "license": "ISC",
   "author": "Ivan Storck",
@@ -12,6 +12,8 @@
   },
   "homepage": "https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/INSTALL.md",
   "keywords": [
+    "verdant",
+    "verdant-design",
     "pandacss",
     "panda-preset",
     "design-system",

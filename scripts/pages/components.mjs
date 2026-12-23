@@ -80,7 +80,7 @@ const successTextCss = css({ fontSize: 'bodySm', color: 'positive', margin: '0' 
 const errorTextCss = css({ fontSize: 'bodySm', color: 'critical', margin: '0' })
 const previewStackCss = vstack({ gap: '4', alignItems: 'stretch' })
 const loadingFrameCss = css({ border: '1px dashed', borderColor: 'border', borderRadius: 'md', padding: '4', display: 'grid', gap: '3', maxWidth: '300px' })
-const switchDisabledCss = css({ opacity: '0.55', cursor: 'not-allowed' })
+const disabledCss = css({ opacity: '0.55', cursor: 'not-allowed' })
 
 const snippet = (label, code) => `
 <details class="${specimenDetailsCss}">
@@ -222,11 +222,16 @@ const quietButton = button({ variant: 'secondary' })`,
           <label class="${labelCss}" for="site-url-readonly">Website URL</label>
           <input class="${inputCss} ${inputSuccessCss}" id="site-url-readonly" type="url" readonly aria-describedby="site-url-readonly-note" value="https://verdant.example">
           <p class="${successTextCss}" id="site-url-readonly-note">&#10003; Sample target saved for the next review.</p>`),
+        stateTile('Disabled', `
+          <label class="${labelCss}" for="site-url-disabled">Website URL</label>
+          <input class="${inputCss} ${disabledCss}" id="site-url-disabled" type="url" disabled aria-describedby="site-url-disabled-hint" value="https://verdant.example">
+          <p class="${hintCss}" id="site-url-disabled-hint">Locked while the sample scan runs.</p>`),
       ].join(''),
       guidance: [
         `Keep every hint and error associated with the field through <code class="${codeCss}">aria-describedby</code>.`,
         'Error text should explain the fix, not just restate that something is invalid.',
         'Read-only fields remain focusable and selectable, which helps people copy sample values.',
+        'Disabled fields are skipped by keyboard focus and left out of form submissions, so say why in visible text and prefer read-only when the value still matters.',
       ],
       htmlCode: `
 <label for="site-url">Website URL</label>
@@ -237,7 +242,8 @@ const quietButton = button({ variant: 'secondary' })`,
       pandaCode: `
 const field = fieldInput()
 const invalidField = css({ borderColor: 'critical' })
-const successField = css({ borderColor: 'positive' })`,
+const successField = css({ borderColor: 'positive' })
+const disabledField = css({ opacity: '0.55', cursor: 'not-allowed' })`,
     })}
 
     ${specimen({
@@ -274,7 +280,7 @@ const successField = css({ borderColor: 'positive' })`,
           </div>`, `Use <code class="${codeCss}">aria-checked</code> to expose state.`),
         stateTile('Disabled', `
           <div class="${switchRowCss}">
-            <button type="button" class="${switchOffCss} ${switchDisabledCss}" role="switch" aria-checked="false" aria-labelledby="switch-state-disabled" disabled>
+            <button type="button" class="${switchOffCss} ${disabledCss}" role="switch" aria-checked="false" aria-labelledby="switch-state-disabled" disabled>
               <span class="knob"></span>
             </button>
             <span class="${captionCss}" id="switch-state-disabled">Locked by policy</span>
