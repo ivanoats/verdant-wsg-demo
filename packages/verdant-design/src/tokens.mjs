@@ -86,6 +86,8 @@ const pairingRows = [
   ['text', 'Critical status label on fill', 'critical.ink', 'critical', 4.5, 'Text on a solid critical status badge.'],
   ['functional', 'Control border on site canvas', 'border.control', 'surface.100', 3, 'Input, secondary button and switch-track outlines on the page background.'],
   ['functional', 'Control border on raised surface', 'border.control', 'surface.200', 3, 'Input and secondary button outlines on the raised surface.'],
+  ['functional', 'Error border on site canvas', 'critical', 'surface.100', 3, 'Outline of a field, checkbox or radio with an error on the page background.'],
+  ['functional', 'Success border on site canvas', 'positive', 'surface.100', 3, 'Outline of a field in its success state on the page background.'],
   ['functional', 'Focus ring on site canvas', 'focusRing', 'surface.100', 3, 'Visible focus indicator against the main page background.'],
   ['functional', 'Focus ring on raised surface', 'focusRing', 'surface.200', 3, 'Visible focus indicator inside cards and bands.'],
 ]

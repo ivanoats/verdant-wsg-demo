@@ -25,7 +25,6 @@ function normalizePage(pathname) {
   // Kept once visited, but not precached, so installing stays small.
   var visited = pathname.replace(/\\.html$/, '');
   if (${JSON.stringify(VISITED_ROUTES)}.indexOf(visited) !== -1) return visited;
-  if (pathname === '/404' || pathname === '/404.html') return '/404.html';
   if (pathname === '/offline' || pathname === '/offline.html') return '/offline.html';
   return null;
 }

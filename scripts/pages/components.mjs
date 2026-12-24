@@ -1,8 +1,8 @@
 // The /components gallery: documented specimens for links, buttons, fields,
-// switches, status cards, layout primitives and loading patterns.
+// checkboxes and radios, switches, status cards, layout primitives and loading patterns.
 import { css } from '../../styled-system/css/index.mjs'
 import { container, flex, vstack, hstack, stack, grid } from '../../styled-system/patterns/index.mjs'
-import { card, fieldInput, switchTrack, spinner, skeleton } from '../../styled-system/recipes/index.mjs'
+import { card, fieldCheck, fieldChoice, fieldInput, switchTrack, spinner, skeleton } from '../../styled-system/recipes/index.mjs'
 import { escapeHtml } from '../lib/html.mjs'
 import {
   btnPrimary, btnSecondary, codeCss, compTitleCss, ledeCss, proseLinkCss,
@@ -76,13 +76,14 @@ const prosePreviewCss = css({ margin: '0', maxWidth: '48ch' })
 const demoVisitedCss = css({ color: 'accent.strong' })
 const demoFocusCss = css({ outline: '2px solid', outlineColor: 'focusRing', outlineOffset: '2px' })
 const demoPrimaryHoverCss = css({ background: 'accent.strong' })
-const inputErrorCss = css({ borderColor: 'critical' })
-const inputSuccessCss = css({ borderColor: 'positive' })
+const inputSuccessCss = fieldInput({ status: 'success' })
+const checkCss = fieldCheck()
+const choiceCss = fieldChoice()
+const choiceGroupCss = css({ border: 'none', margin: '0', padding: '0', minWidth: '0' })
 const successTextCss = css({ fontSize: 'bodySm', color: 'positive', margin: '0' })
 const errorTextCss = css({ fontSize: 'bodySm', color: 'critical', margin: '0' })
 const previewStackCss = vstack({ gap: '4', alignItems: 'stretch' })
 const loadingFrameCss = css({ display: 'grid', gap: '3', alignContent: 'start', maxWidth: '300px' })
-const disabledCss = css({ opacity: '0.55', cursor: 'not-allowed' })
 
 // The copy button ships hidden: scripts/client/gallery.mjs reveals it, so it
 // never appears where it can't work.
@@ -213,21 +214,33 @@ const quietButton = button({ variant: 'secondary' })`,
           <p class="${hintCss}" id="site-url-required-hint">Hints match the input width on narrow screens.</p>`),
         stateTile('Error', `
           <label class="${labelCss}" for="site-url-error">Website URL <span aria-hidden="true">*</span></label>
-          <input class="${inputCss} ${inputErrorCss}" id="site-url-error" type="url" aria-invalid="true" aria-describedby="site-url-error-hint site-url-error-note" value="verdant.example">
+          <input class="${inputCss}" id="site-url-error" type="url" aria-invalid="true" aria-describedby="site-url-error-hint site-url-error-note" value="verdant.example">
           <p class="${hintCss}" id="site-url-error-hint">Provide a reachable sample URL.</p>
           <p class="${errorTextCss}" id="site-url-error-note">&#9888; Add <code class="${codeCss}">https://</code> so the address is complete.</p>`),
         stateTile('Read-only success', `
           <label class="${labelCss}" for="site-url-readonly">Website URL</label>
-          <input class="${inputCss} ${inputSuccessCss}" id="site-url-readonly" type="url" readonly aria-describedby="site-url-readonly-note" value="https://verdant.example">
+          <input class="${inputSuccessCss}" id="site-url-readonly" type="url" readonly aria-describedby="site-url-readonly-note" value="https://verdant.example">
           <p class="${successTextCss}" id="site-url-readonly-note">&#10003; Sample target saved for the next review.</p>`),
         stateTile('Disabled', `
           <label class="${labelCss}" for="site-url-disabled">Website URL</label>
-          <input class="${inputCss} ${disabledCss}" id="site-url-disabled" type="url" disabled aria-describedby="site-url-disabled-hint" value="https://verdant.example">
+          <input class="${inputCss}" id="site-url-disabled" type="url" disabled aria-describedby="site-url-disabled-hint" value="https://verdant.example">
           <p class="${hintCss}" id="site-url-disabled-hint">Locked while the sample scan runs.</p>`),
+        stateTile('Select', `
+          <label class="${labelCss}" for="scan-schedule">Scan schedule</label>
+          <select class="${inputCss}" id="scan-schedule" aria-describedby="scan-schedule-hint">
+            <option>Every week</option>
+            <option>Every month</option>
+          </select>
+          <p class="${hintCss}" id="scan-schedule-hint">Sample only; nothing is scheduled.</p>`),
+        stateTile('Textarea', `
+          <label class="${labelCss}" for="scan-notes">Notes for reviewers</label>
+          <textarea class="${inputCss}" id="scan-notes" rows="3" aria-describedby="scan-notes-hint"></textarea>
+          <p class="${hintCss}" id="scan-notes-hint">Drag the corner for more room.</p>`),
       ].join(''),
       guidance: [
         `Keep every hint and error associated with the field through <code class="${codeCss}">aria-describedby</code>.`,
         'Error text should explain the fix, not just restate that something is invalid.',
+        `The error border follows <code class="${codeCss}">aria-invalid="true"</code>, so set the attribute and the style comes with it.`,
         'Read-only fields remain focusable and selectable, which helps people copy sample values.',
         'Disabled fields are skipped by keyboard focus and left out of form submissions, so say why in visible text and prefer read-only when the value still matters.',
       ],
@@ -238,10 +251,65 @@ const quietButton = button({ variant: 'secondary' })`,
 <p id="site-url-hint">Provide a reachable URL.</p>
 <p id="site-url-error">Add https:// so the address is complete.</p>`,
       pandaCode: `
+// For input, select and textarea. The error, read-only and
+// disabled looks follow the HTML attributes.
 const field = fieldInput()
-const invalidField = css({ borderColor: 'critical' })
-const successField = css({ borderColor: 'positive' })
-const disabledField = css({ opacity: '0.55', cursor: 'not-allowed' })`,
+const savedField = fieldInput({ status: 'success' })
+const errorText = css({ color: 'critical' })`,
+    })}
+
+    ${specimen({
+      id: 'choice-specimen',
+      title: 'Checkboxes and radios',
+      blurb: 'Native inputs, drawn from Verdant tokens. The label is part of the target, so the whole row can be clicked or tapped.',
+      preview: `
+        <div class="${previewStackCss}">
+          <fieldset class="${choiceGroupCss}">
+            <legend class="${labelCss}">Include in the sample report</legend>
+            <label class="${choiceCss}"><input class="${checkCss}" type="checkbox" checked><span>Page weight</span></label>
+            <label class="${choiceCss}"><input class="${checkCss}" type="checkbox"><span>Accessibility checks</span></label>
+          </fieldset>
+          <fieldset class="${choiceGroupCss}">
+            <legend class="${labelCss}">Report format</legend>
+            <label class="${choiceCss}"><input class="${checkCss}" type="radio" name="report-format" checked><span>Summary</span></label>
+            <label class="${choiceCss}"><input class="${checkCss}" type="radio" name="report-format"><span>Full detail</span></label>
+          </fieldset>
+        </div>`,
+      states: [
+        stateTile('Unchecked', `
+          <label class="${choiceCss}"><input class="${checkCss}" type="checkbox"><span>Email me</span></label>
+          <label class="${choiceCss}"><input class="${checkCss}" type="radio" name="choice-unchecked"><span>Every week</span></label>`),
+        stateTile('Checked', `
+          <label class="${choiceCss}"><input class="${checkCss}" type="checkbox" checked><span>Email me</span></label>
+          <label class="${choiceCss}"><input class="${checkCss}" type="radio" name="choice-checked" checked><span>Every week</span></label>`),
+        stateTile('Error', `
+          <label class="${choiceCss}"><input class="${checkCss}" type="checkbox" aria-invalid="true" aria-describedby="choice-error-note"><span>I can scan this site</span></label>
+          <p class="${errorTextCss}" id="choice-error-note">&#9888; Confirm that you have permission first.</p>`),
+        stateTile('Disabled', `
+          <label class="${choiceCss}"><input class="${checkCss}" type="checkbox" checked disabled><span>Always included</span></label>
+          <label class="${choiceCss}"><input class="${checkCss}" type="radio" name="choice-disabled" disabled><span>Not available</span></label>`),
+      ].join(''),
+      guidance: [
+        'Use checkboxes when any number of choices can apply, radios when exactly one can, and a switch when the change takes effect at once.',
+        `Wrap related choices in a <code class="${codeCss}">fieldset</code> whose <code class="${codeCss}">legend</code> asks the question.`,
+        `For an error on a radio group, put <code class="${codeCss}">role="radiogroup"</code> and <code class="${codeCss}">aria-invalid="true"</code> on the fieldset; every radio in it follows.`,
+        `The mixed look follows the <code class="${codeCss}">indeterminate</code> property, which only JavaScript can set.`,
+      ],
+      htmlCode: `
+<fieldset>
+  <legend>Report format</legend>
+  <label class="fieldChoice">
+    <input class="fieldCheck" type="radio" name="format" checked>
+    <span>Summary</span>
+  </label>
+  <label class="fieldChoice">
+    <input class="fieldCheck" type="radio" name="format">
+    <span>Full detail</span>
+  </label>
+</fieldset>`,
+      pandaCode: `
+const row = fieldChoice()  // the label
+const box = fieldCheck()   // checkbox or radio`,
     })}
 
     ${specimen({
@@ -278,7 +346,7 @@ const disabledField = css({ opacity: '0.55', cursor: 'not-allowed' })`,
           </div>`, `Use <code class="${codeCss}">aria-checked</code> to expose state.`),
         stateTile('Disabled', `
           <div class="${switchRowCss}">
-            <button type="button" class="${switchOffCss} ${disabledCss}" role="switch" aria-checked="false" aria-labelledby="switch-state-disabled" disabled>
+            <button type="button" class="${switchOffCss}" role="switch" aria-checked="false" aria-labelledby="switch-state-disabled" disabled>
               <span class="knob"></span>
             </button>
             <span class="${captionCss}" id="switch-state-disabled">Locked by policy</span>

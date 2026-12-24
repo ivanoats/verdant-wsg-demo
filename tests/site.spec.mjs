@@ -241,6 +241,77 @@ test('text follows the browser font-size setting', async ({ page }) => {
   await expectNoHorizontalScroll(page)
 })
 
+const boxStyle = (locator) => locator.evaluate((el) => {
+  const { borderTopColor, borderTopWidth, backgroundColor, opacity } = getComputedStyle(el)
+  const mark = getComputedStyle(el, '::before')
+  return { border: borderTopColor, width: borderTopWidth, background: backgroundColor, opacity, mark: mark.content === 'none' ? null : mark.backgroundColor }
+})
+const rgb = (hex) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`
+
+for (const theme of ['light', 'dark']) {
+  test(`field states come from the package recipes in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
+    await page.goto('/components')
+    const color = (name) => rgb(themeTokens[name][theme])
+    const plain = await boxStyle(page.locator('#site-url'))
+    // Required and empty is not an error until the page says so.
+    expect(plain.border).toBe(color('border.control'))
+    expect(await boxStyle(page.locator('#site-url-error'))).toMatchObject({ border: color('critical'), width: '2px' })
+    expect(await boxStyle(page.locator('#site-url-readonly'))).toMatchObject({ border: color('positive'), background: color('surface.100') })
+    expect((await boxStyle(page.locator('#site-url-disabled'))).opacity).toBe('0.55')
+    // Selects and disabled inputs match :read-only but must not look read-only.
+    for (const id of ['#scan-schedule', '#scan-notes', '#site-url-disabled']) {
+      expect((await boxStyle(page.locator(id))).background).toBe(color('surface.200'))
+    }
+  })
+}
+
+test('checkboxes and radios show each state and keep a 44px target', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/components')
+  const gallery = page.locator('section[aria-labelledby="choice-specimen-title"]')
+  const color = (name) => rgb(themeTokens[name].light)
+  for (const row of await gallery.locator('label').all()) {
+    expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  }
+  const checkbox = gallery.getByRole('checkbox', { name: 'Accessibility checks' })
+  expect((await boxStyle(checkbox)).mark).toBeNull()
+  await gallery.getByText('Accessibility checks').click()
+  await expect(checkbox).toBeChecked()
+  expect(await boxStyle(checkbox)).toMatchObject({ border: color('accent'), background: color('accent'), mark: color('accent.ink') })
+  await checkbox.evaluate((el) => { el.checked = false; el.indeterminate = true })
+  expect((await boxStyle(checkbox)).mark).toBe(color('accent.ink'))
+  // An error outranks the checked look, and a radio takes it from its group.
+  await checkbox.evaluate((el) => { el.setAttribute('aria-invalid', 'true') })
+  expect(await boxStyle(checkbox)).toMatchObject({ border: color('critical'), width: '2px' })
+  const radio = gallery.getByRole('radio', { name: 'Summary' })
+  await radio.evaluate((el) => {
+    const group = el.closest('fieldset')
+    group.setAttribute('role', 'radiogroup')
+    group.setAttribute('aria-invalid', 'true')
+  })
+  expect(await boxStyle(radio)).toMatchObject({ border: color('critical'), width: '2px' })
+  // A radio group with nothing chosen matches :indeterminate; it must stay empty.
+  await radio.evaluate((el) => { el.checked = false })
+  expect((await boxStyle(radio)).mark).toBeNull()
+})
+
+test('checkboxes and radios stay readable in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await page.goto('/components')
+  const gallery = page.locator('section[aria-labelledby="choice-specimen-title"]')
+  const on = await boxStyle(gallery.getByRole('checkbox', { name: 'Page weight' }))
+  const radio = await boxStyle(gallery.getByRole('radio', { name: 'Summary' }))
+  const disabled = await boxStyle(gallery.getByRole('checkbox', { name: 'Always included' }))
+  for (const state of [on, radio, disabled]) {
+    expect(state.border).not.toBe(state.background)
+    expect(state.mark).not.toBe(state.background)
+    expect(state.opacity).toBe('1')
+  }
+  expect(disabled.border).not.toBe(on.border)
+  expect(disabled.mark).not.toBe(on.mark)
+})
+
 test('the home page switch and theme control work with the keyboard', async ({ page }) => {
   await page.goto('/')
   const toggle = page.getByRole('switch', { name: 'Email me a weekly report' })
