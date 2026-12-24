@@ -94,9 +94,9 @@ export const verdantPreset = definePreset({
             // mark an empty required field before anyone has typed in it. The
             // thicker border keeps the state visible without color.
             '&[aria-invalid=true]': { borderWidth: '2px', borderColor: 'critical' },
-            _disabled: { opacity: '0.55', cursor: 'not-allowed' },
+            '&:disabled': { opacity: '0.55', cursor: 'not-allowed' },
             // Forced colors already grays disabled text; don't fade it as well.
-            [forcedColors]: { _disabled: { opacity: '1' } },
+            [forcedColors]: { '&:disabled': { opacity: '1' } },
           },
           variants: {
             // Success has no ARIA state to follow, so it is a variant. An error
@@ -132,10 +132,10 @@ export const verdantPreset = definePreset({
             '&[type=radio]:checked': { _before: { clipPath: 'circle(33%)' } },
             // ARIA puts aria-invalid on the radio group, not on each radio.
             '&[aria-invalid=true], [role=radiogroup][aria-invalid=true] &': { borderWidth: '2px', borderColor: 'critical' },
-            _disabled: { opacity: '0.55', cursor: 'not-allowed' },
+            '&:disabled': { opacity: '0.55', cursor: 'not-allowed' },
             [forcedColors]: {
               '&:where(:checked, [type=checkbox]:indeterminate)': { _before: { forcedColorAdjust: 'none', background: 'FieldText' } },
-              _disabled: { opacity: '1', borderColor: 'GrayText', _before: { background: 'GrayText' } },
+              '&:disabled': { opacity: '1', borderColor: 'GrayText', _before: { background: 'GrayText' } },
             },
           },
         },
@@ -155,7 +155,7 @@ export const verdantPreset = definePreset({
           base: {
             position: 'relative', width: '44px', height: '44px', borderRadius: 'full',
             background: 'transparent', border: 'none', cursor: 'pointer', padding: '0', flex: 'none',
-            _disabled: { opacity: '0.55', cursor: 'not-allowed' },
+            '&:disabled': { opacity: '0.55', cursor: 'not-allowed' },
             _before: {
               content: '""',
               position: 'absolute',
@@ -176,8 +176,7 @@ export const verdantPreset = definePreset({
             [forcedColors]: {
               _before: { forcedColorAdjust: 'none', boxSizing: 'border-box', border: '1px solid ButtonText', background: 'ButtonFace' },
               '&[aria-checked="true"]': { _before: { borderColor: 'Highlight', background: 'Highlight' } },
-              _disabled: { opacity: '1' },
-              '&:disabled': { _before: { borderColor: 'GrayText' } },
+              '&:disabled': { opacity: '1', _before: { borderColor: 'GrayText' } },
               '&[aria-checked="true"]:disabled': { _before: { borderColor: 'GrayText', background: 'GrayText' } },
             },
           },

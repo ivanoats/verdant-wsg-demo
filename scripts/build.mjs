@@ -19,14 +19,14 @@ import { tokensBody } from './pages/tokens.mjs'
 import { greenWebBody, greenWebMeta } from './pages/green-web.mjs'
 import { notFoundBody, offlineBody } from './pages/status.mjs'
 import { themeToggleJs } from './client/theme-toggle.mjs'
-import { motionPreviewJs } from './client/gallery.mjs'
+import { copyCodeJs, motionPreviewJs } from './client/gallery.mjs'
 import { swRegisterJs } from './client/sw-register.mjs'
 import { swJs } from './client/sw.mjs'
 
 mkdirSync('dist', { recursive: true })
 writeFileSync('dist/theme-toggle.js', themeToggleJs)
-// The gallery's motion preview needs the DOM, so it ships separately and deferred.
-writeFileSync('dist/gallery.js', motionPreviewJs)
+// The gallery's motion preview and copy buttons need the DOM, so they ship separately and deferred.
+writeFileSync('dist/gallery.js', motionPreviewJs + copyCodeJs)
 writeFileSync('dist/sw-register.js', swRegisterJs)
 writeFileSync('dist/sw.js', swJs)
 copyDir('public', 'dist')

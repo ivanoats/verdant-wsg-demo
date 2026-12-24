@@ -148,6 +148,77 @@ test('the hero links to the green web page', async ({ page }) => {
   await expectNoHorizontalScroll(page)
 })
 
+test('jump links reach every section of the long reference pages', async ({ page }) => {
+  for (const path of ['/components', '/tokens']) {
+    await page.goto(path)
+    const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link')
+    const targets = await links.evaluateAll((nodes) => nodes.map((node) => [node.getAttribute('href').slice(1), node.textContent]))
+    const headings = await page.locator('main h2').evaluateAll((nodes) => nodes.map((node) => [node.id, node.textContent]))
+    expect(targets.length).toBeGreaterThan(5)
+    expect(targets).toEqual(headings)
+    await links.last().click()
+    await expect(page.locator(`#${targets.at(-1)[0]}`)).toBeInViewport()
+  }
+})
+
+test('copy buttons copy their own code example, or select it when copying is blocked', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/components')
+  const button = page.getByRole('button', { name: 'Copy Panda example for Buttons' })
+  const code = await page.locator('figure', { has: button }).locator('code').textContent()
+  await button.click()
+  await expect(page.locator('#copy-status')).toHaveText('Copied the Panda example for Buttons.')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code)
+
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')) })
+  await page.getByRole('button', { name: 'Copy HTML example for Links' }).click()
+  await expect(page.locator('#copy-status')).toHaveText(/copying was blocked/i)
+  expect(await page.evaluate(() => window.getSelection().toString())).toContain('field guidance')
+})
+
+test('a later copy keeps its message when an earlier one would have expired', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.clock.install()
+  await page.goto('/components')
+  const button = (name) => page.locator('[data-copy]', { hasText: `${name} example for Buttons` })
+  const status = page.locator('#copy-status')
+  await button('HTML').click()
+  await expect(status).toHaveText('Copied the HTML example for Buttons.')
+  await page.clock.runFor(3000)
+  await button('Panda').click()
+  await expect(status).toHaveText('Copied the Panda example for Buttons.')
+  await expect(button('HTML')).toHaveText(/^Copy\b/)
+  await page.clock.runFor(2000)
+  await expect(status).toHaveText('Copied the Panda example for Buttons.')
+  await expect(button('Panda')).toHaveText(/^Copied/)
+  await page.clock.runFor(2500)
+  await expect(status).toHaveText('')
+  await expect(button('Panda')).toHaveText(/^Copy\b/)
+})
+
+test('the layout HTML example is styled when pasted', async ({ page }) => {
+  await page.goto('/components')
+  const figure = page.locator('figure', { has: page.locator('[data-copy]', { hasText: 'HTML example for Layout' }) })
+  const code = await figure.locator('code').textContent()
+  const styles = await page.evaluate((html) => {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.append(host)
+    const style = (selector) => getComputedStyle(host.querySelector(selector))
+    return { page: style('main').maxWidth, section: style('section').rowGap, results: style('ul').display }
+  }, code)
+  expect(styles).toEqual({ page: '1080px', section: '24px', results: 'grid' })
+})
+
+test('code examples are readable without scripts, and dead copy buttons stay hidden', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto('/components')
+  await expect(page.locator('main figure code').first()).toBeVisible()
+  await expect(page.locator('[data-copy]').first()).toBeHidden()
+  await context.close()
+})
+
 test('the reference pages fit a 320px screen and are reachable from the header', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto('/')
