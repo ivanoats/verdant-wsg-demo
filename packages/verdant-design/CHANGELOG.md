@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.2.2...verdant-design-v0.3.0) (2026-12-24)
+
+
+### Features
+
+* add form states, checkboxes and radios to the package ([#80](https://github.com/ivanoats/verdant-wsg-demo/issues/80)) ([b344886](https://github.com/ivanoats/verdant-wsg-demo/commit/b3448865dd4e04829d35a19993e5c5214aef5c94))
+
 ## [0.2.2](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.2.1...verdant-design-v0.2.2) (2026-12-23)
 
 
