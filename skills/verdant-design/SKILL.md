@@ -123,7 +123,7 @@ Maps and similar widgets also use high `z-index` values (Leaflet goes up to 1000
 
 Colors also live outside the stylesheet. Update `<meta name="theme-color">`, with one tag per color scheme, and `theme_color` and `background_color` in the web app manifest.
 
-If the site has a service worker that serves pages from its cache first, returning visitors will not see the conversion until the cache name changes. Check, change it if needed, and tell the user.
+If the site has a service worker that serves pages from its cache first, returning visitors will not see the conversion until the cache name changes. Check, change it if needed, and tell the user. Make sure the new version caches the new scripts and styles before the old cache is deleted, or the site stops working offline.
 
 An explicit Light/Dark switch is optional and needs Verdant's theme script. Add it only if the user wants one; the install guide has the markup.
 
