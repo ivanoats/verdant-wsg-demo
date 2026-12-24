@@ -65,19 +65,26 @@ export const motionPreviewJs = `(function () {
 // clipboard access, the code is selected instead so the reader can copy it.
 export const copyCodeJs = `(function () {
   var status = document.getElementById("copy-status");
+  // The status line is shared, so there is one timer for all the buttons. With
+  // one each, an earlier copy would clear the message for a later one.
+  var timer = 0;
+  var activeLabel = null;
+  function reset() {
+    window.clearTimeout(timer);
+    if (activeLabel) activeLabel.textContent = "Copy";
+    activeLabel = null;
+    status.textContent = "";
+  }
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     var label = btn.firstElementChild;
     var name = btn.lastElementChild.textContent.trim();
     var code = btn.closest("figure").querySelector("code");
-    var timer = 0;
     function report(text, message) {
-      window.clearTimeout(timer);
+      reset();
+      activeLabel = label;
       label.textContent = text;
       status.textContent = message;
-      timer = window.setTimeout(function () {
-        label.textContent = "Copy";
-        status.textContent = "";
-      }, 4000);
+      timer = window.setTimeout(reset, 4000);
     }
     function selectCode() {
       window.getSelection().selectAllChildren(code);

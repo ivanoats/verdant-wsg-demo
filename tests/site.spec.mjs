@@ -175,6 +175,40 @@ test('copy buttons copy their own code example, or select it when copying is blo
   expect(await page.evaluate(() => window.getSelection().toString())).toContain('field guidance')
 })
 
+test('a later copy keeps its message when an earlier one would have expired', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.clock.install()
+  await page.goto('/components')
+  const button = (name) => page.locator('[data-copy]', { hasText: `${name} example for Buttons` })
+  const status = page.locator('#copy-status')
+  await button('HTML').click()
+  await expect(status).toHaveText('Copied the HTML example for Buttons.')
+  await page.clock.runFor(3000)
+  await button('Panda').click()
+  await expect(status).toHaveText('Copied the Panda example for Buttons.')
+  await expect(button('HTML')).toHaveText(/^Copy\b/)
+  await page.clock.runFor(2000)
+  await expect(status).toHaveText('Copied the Panda example for Buttons.')
+  await expect(button('Panda')).toHaveText(/^Copied/)
+  await page.clock.runFor(2500)
+  await expect(status).toHaveText('')
+  await expect(button('Panda')).toHaveText(/^Copy\b/)
+})
+
+test('the layout HTML example is styled when pasted', async ({ page }) => {
+  await page.goto('/components')
+  const figure = page.locator('figure', { has: page.locator('[data-copy]', { hasText: 'HTML example for Layout' }) })
+  const code = await figure.locator('code').textContent()
+  const styles = await page.evaluate((html) => {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.append(host)
+    const style = (selector) => getComputedStyle(host.querySelector(selector))
+    return { page: style('main').maxWidth, section: style('section').rowGap, results: style('ul').display }
+  }, code)
+  expect(styles).toEqual({ page: '1080px', section: '24px', results: 'grid' })
+})
+
 test('code examples are readable without scripts, and dead copy buttons stay hidden', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()

@@ -1,7 +1,7 @@
 // The /components gallery: documented specimens for links, buttons, fields,
 // switches, status cards, layout primitives and loading patterns.
 import { css } from '../../styled-system/css/index.mjs'
-import { flex, vstack, hstack, stack, grid } from '../../styled-system/patterns/index.mjs'
+import { container, flex, vstack, hstack, stack, grid } from '../../styled-system/patterns/index.mjs'
 import { card, fieldInput, switchTrack, spinner, skeleton } from '../../styled-system/recipes/index.mjs'
 import { escapeHtml } from '../lib/html.mjs'
 import {
@@ -438,10 +438,10 @@ const loadingSkeleton = skeleton()`,
         `Use ${tokenCode('columns')} for a fixed count and ${tokenCode('minChildWidth')} (a CSS length) when items should wrap on their own. Both keep every track inside a 320px viewport.`,
       ],
       htmlCode: `
-<main class="\${page}">
-  <section class="\${section}">
+<main class="${container()}">
+  <section class="${stack({ gap: '6' })}">
     <h2>Scan results</h2>
-    <ul class="\${results}">…</ul>
+    <ul class="${grid({ minChildWidth: '240px' })}">…</ul>
   </section>
 </main>`,
       pandaCode: `
