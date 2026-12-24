@@ -312,11 +312,20 @@ test('checkboxes and radios stay readable in forced colors', async ({ page }) =>
   expect(disabled.mark).not.toBe(on.mark)
 })
 
-test('the home page switch and theme control work with the keyboard', async ({ page }) => {
+test('the live switch on the components page responds to its label', async ({ page }) => {
+  await page.goto('/components')
+  const toggle = page.getByRole('switch', { name: 'Email alerts', exact: true })
+  await page.locator('label[for="theme-switch"]').click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+})
+
+test('the home page switch works by keyboard and label, and the theme control by keyboard', async ({ page }) => {
   await page.goto('/')
   const toggle = page.getByRole('switch', { name: 'Email me a weekly report' })
   await toggle.press('Space')
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await page.getByText('Email me a weekly report').click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
   await page.locator('#theme-pref-system').focus()
   await page.keyboard.press('ArrowRight')
