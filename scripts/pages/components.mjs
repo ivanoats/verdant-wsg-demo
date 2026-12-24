@@ -1,18 +1,20 @@
 // The /components gallery: documented specimens for links, buttons, fields,
 // switches, status cards, layout primitives and loading patterns.
 import { css } from '../../styled-system/css/index.mjs'
-import { flex, vstack, hstack, stack, grid } from '../../styled-system/patterns/index.mjs'
+import { container, flex, vstack, hstack, stack, grid } from '../../styled-system/patterns/index.mjs'
 import { card, fieldInput, switchTrack, spinner, skeleton } from '../../styled-system/recipes/index.mjs'
 import { escapeHtml } from '../lib/html.mjs'
 import {
   btnPrimary, btnSecondary, codeCss, compTitleCss, ledeCss, proseLinkCss,
-  tokenCode, wrapCss,
+  tokenCode, visuallyHiddenCss, wrapCss,
 } from '../styles.mjs'
-
+import { backToContents, referenceLayout } from './reference.mjs'
 
 const compMainCss = css({ paddingBlock: { base: '8', md: '12' } })
-const compSectionCss = css({ marginTop: '12' })
-const compH2Css = css({ fontSize: 'displayMd', lineHeight: 'displayMd', fontWeight: '700', margin: '0' })
+const compH2Css = css({ fontSize: { base: 'displayMd', md: 'displayLg' }, lineHeight: { base: 'displayMd', md: 'displayLg' }, fontWeight: '700', margin: '0 0 8px' })
+const blurbCss = css({ color: 'ink.muted', margin: '0', maxWidth: '56ch' })
+const partCss = css({ marginTop: '8' })
+const partTitleCss = css({ fontSize: 'displaySm', lineHeight: 'displaySm', fontWeight: '600', margin: '0 0 12px' })
 const gridCss = grid({ minChildWidth: '240px' })
 const cardCss = card()
 export const cardHeadingCss = css({ fontSize: 'displaySm', lineHeight: 'displaySm', fontWeight: '600', margin: '0 0 4px' })
@@ -23,7 +25,8 @@ const statusInfoCss = css({ color: 'info' })
 export const statusWarningCss = css({ color: 'warning' })
 const statusCriticalCss = css({ color: 'critical' })
 const rowCss = flex({ gap: '3', align: 'center', wrap: 'wrap' })
-const captionCss = css({ fontSize: 'label', color: 'ink.muted', margin: '0' })
+const captionCss = css({ fontSize: 'bodySm', lineHeight: 'bodySm', color: 'ink.muted', margin: '0' })
+const previewCaptionCss = css({ fontSize: 'bodySm', lineHeight: 'bodySm', color: 'ink.muted', margin: '0 0 8px' })
 const formCss = vstack({ gap: '3', alignItems: 'stretch', width: '100%', maxWidth: '360px' })
 // stretch: hints and errors match the input's width, even on narrow screens
 export const fieldCss = vstack({ gap: '1', alignItems: 'stretch', width: '100%' })
@@ -33,7 +36,7 @@ export const inputCss = fieldInput()
 export const switchRowCss = flex({ align: 'center', gap: '3' })
 export const switchOffCss = switchTrack()
 export const switchOnCss = switchTrack({ on: true })
-const noteCss = css({ marginTop: '3', fontSize: 'label', color: 'ink.muted', maxWidth: '60ch' })
+const noteCss = css({ marginTop: '3', fontSize: 'bodySm', lineHeight: 'bodySm', color: 'ink.muted', maxWidth: '56ch' })
 const motionRowCss = flex({ align: 'center', gap: '6', wrap: 'wrap' })
 const motionGroupCss = vstack({ gap: '2', alignItems: 'flex-start' })
 export const spinnerCss = spinner()
@@ -44,14 +47,8 @@ export const skeletonWideCss = `${skeleton()} ${css({ width: '160px', height: '1
 export const skeletonWidePreviewCss = `${skeleton({ preview: true })} ${css({ width: '160px', height: '14px' })}`
 export const skeletonNarrowCss = `${skeleton()} ${css({ width: '110px', height: '14px' })}`
 export const skeletonNarrowPreviewCss = `${skeleton({ preview: true })} ${css({ width: '110px', height: '14px' })}`
-const motionIntroCss = css({ color: 'ink.muted', maxWidth: '62ch', margin: '0 0 16px' })
+const motionIntroCss = css({ color: 'ink.muted', maxWidth: '56ch', margin: '0 0 16px' })
 const motionControlsCss = flex({ align: 'center', gap: '3', wrap: 'wrap', marginTop: '4' })
-const specimenGridCss = grid({ columns: 1, gap: '6' })
-const specimenCss = css({ background: 'surface.200', border: '1px solid', borderColor: 'border', borderRadius: 'lg', padding: { base: '4', md: '6' }, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '4' })
-const specimenHeaderCss = vstack({ gap: '2', alignItems: 'flex-start' })
-const specimenLabelCss = css({ fontSize: 'label', lineHeight: 'label', fontWeight: '600', letterSpacing: '0.02em', color: 'accent', margin: '0' })
-const specimenBlockCss = vstack({ gap: '2', alignItems: 'stretch' })
-const specimenPreviewCss = css({ border: '1px solid', borderColor: 'border', borderRadius: 'md', background: 'surface.100', padding: '4' })
 const layoutFrameCss = css({ border: '1px dashed', borderColor: 'border.control', borderRadius: 'md', padding: '3' })
 const layoutLabelCss = css({ fontFamily: 'mono', fontSize: 'label', lineHeight: 'label', color: 'ink.muted', margin: '0' })
 const layoutStackCss = stack({ gap: '3', marginTop: '2' })
@@ -61,15 +58,20 @@ const layoutColumnsCss = grid({ columns: 2, gap: '2' })
 const layoutAutoCss = grid({ minChildWidth: '64px', gap: '2' })
 const layoutBarCss = css({ background: 'surface.200', border: '1px solid', borderColor: 'border', borderRadius: 'sm', paddingBlock: '2', paddingInline: '3', fontSize: 'label', lineHeight: 'label', fontWeight: '600' })
 const layoutBoxCss = css({ background: 'surface.200', border: '1px solid', borderColor: 'border', borderRadius: 'sm', padding: '2', fontFamily: 'mono', fontSize: 'label', lineHeight: 'label', color: 'ink.muted', textAlign: 'center', overflowWrap: 'anywhere' })
-const specimenStateGridCss = grid({ minChildWidth: '160px', gap: '3' })
-const specimenStateCss = css({ border: '1px dashed', borderColor: 'border', borderRadius: 'md', padding: '3', display: 'grid', gap: '2', alignContent: 'start' })
-const specimenStateTitleCss = css({ fontSize: 'label', lineHeight: 'label', fontWeight: '600', margin: '0' })
-const specimenStateBodyCss = css({ display: 'grid', gap: '2' })
-const specimenListCss = css({ margin: '0', paddingInlineStart: '20px', color: 'ink.muted', display: 'grid', gap: '1' })
-const specimenCodeStackCss = css({ display: 'grid', gap: '2' })
-const specimenDetailsCss = css({ border: '1px solid', borderColor: 'border', borderRadius: 'md', background: 'surface.100' })
-const specimenSummaryCss = css({ cursor: 'pointer', paddingInline: '3', paddingBlock: '2', fontSize: 'label', lineHeight: 'label', fontWeight: '600' })
-const specimenPreCss = css({ margin: '0', paddingInline: '3', paddingBottom: '3', overflowX: 'auto', fontFamily: 'mono', fontSize: 'label', lineHeight: 'label', whiteSpace: 'pre-wrap' })
+// Four states make two pairs; any other count runs three across.
+const specimenStateGridCss = css({
+  display: 'grid', columnGap: '6', rowGap: '8',
+  gridTemplateColumns: { base: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
+  '&:has(> :nth-child(4):last-child)': { md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } },
+})
+const specimenStateCss = css({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '2', alignContent: 'start' })
+const specimenStateTitleCss = css({ fontSize: 'bodySm', lineHeight: 'bodySm', fontWeight: '600', margin: '0' })
+const specimenStateBodyCss = css({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '2', '& > a, & > button': { justifySelf: 'start' } })
+const specimenListCss = css({ margin: '0', paddingInlineStart: '20px', listStyle: 'disc', maxWidth: '56ch', display: 'grid', gap: '2' })
+const codeFigureCss = css({ margin: '0', '& + &': { marginTop: '4' } })
+const codeCaptionCss = flex({ align: 'center', justify: 'space-between', minHeight: '44px', marginBottom: '2', fontSize: 'bodySm', fontWeight: '600' })
+const copyBtnCss = css({ minWidth: '88px' })
+const specimenPreCss = css({ margin: '0', padding: '4', background: 'surface.200', border: '1px solid', borderColor: 'border', borderRadius: 'md', fontFamily: 'mono', fontSize: 'bodySm', lineHeight: 'body', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' })
 const prosePreviewCss = css({ margin: '0', maxWidth: '48ch' })
 const demoVisitedCss = css({ color: 'accent.strong' })
 const demoFocusCss = css({ outline: '2px solid', outlineColor: 'focusRing', outlineOffset: '2px' })
@@ -79,14 +81,16 @@ const inputSuccessCss = css({ borderColor: 'positive' })
 const successTextCss = css({ fontSize: 'bodySm', color: 'positive', margin: '0' })
 const errorTextCss = css({ fontSize: 'bodySm', color: 'critical', margin: '0' })
 const previewStackCss = vstack({ gap: '4', alignItems: 'stretch' })
-const loadingFrameCss = css({ border: '1px dashed', borderColor: 'border', borderRadius: 'md', padding: '4', display: 'grid', gap: '3', maxWidth: '300px' })
+const loadingFrameCss = css({ display: 'grid', gap: '3', alignContent: 'start', maxWidth: '300px' })
 const disabledCss = css({ opacity: '0.55', cursor: 'not-allowed' })
 
-const snippet = (label, code) => `
-<details class="${specimenDetailsCss}">
-  <summary class="${specimenSummaryCss}">${label}</summary>
+// The copy button ships hidden: scripts/client/gallery.mjs reveals it, so it
+// never appears where it can't work.
+const snippet = (title, label, code) => `
+<figure class="${codeFigureCss}">
+  <figcaption class="${codeCaptionCss}">${label}<button class="${btnSecondary} ${copyBtnCss}" type="button" data-copy hidden><span>Copy</span><span class="${visuallyHiddenCss}"> ${label} example for ${title}</span></button></figcaption>
   <pre class="${specimenPreCss}"><code>${escapeHtml(code.trim())}</code></pre>
-</details>`
+</figure>`
 
 const stateTile = (title, body, note = '') => `
 <div class="${specimenStateCss}">
@@ -95,41 +99,35 @@ const stateTile = (title, body, note = '') => `
   ${note ? `<p class="${captionCss}">${note}</p>` : ''}
 </div>`
 
-const specimen = ({ id, title, blurb, preview, states, guidance, htmlCode, pandaCode }) => `
-<section class="${specimenCss}" aria-labelledby="${id}-title">
-  <header class="${specimenHeaderCss}">
-    <h2 id="${id}-title" class="${compH2Css}">${title}</h2>
-    <p class="${cardBodyCss}">${blurb}</p>
-  </header>
-  <div class="${specimenBlockCss}">
-    <p class="${specimenLabelCss}">Preview</p>
-    <div class="${specimenPreviewCss}">${preview}</div>
-  </div>
-  <div class="${specimenBlockCss}">
-    <p class="${specimenLabelCss}">State examples</p>
+// Rendering a specimen also lists it in the page's jump links.
+const contents = []
+const specimen = ({ id, title, blurb, preview, states, guidance, htmlCode, pandaCode }) => {
+  contents.push({ id: `${id}-title`, title })
+  return `
+<section aria-labelledby="${id}-title">
+  <h2 id="${id}-title" class="${compH2Css}">${title}</h2>
+  <p class="${blurbCss}">${blurb}</p>
+  <div class="${partCss}">${preview}</div>
+  <div class="${partCss}">
+    <h3 class="${partTitleCss}">States</h3>
     <div class="${specimenStateGridCss}">${states}</div>
   </div>
-  <div class="${specimenBlockCss}">
-    <p class="${specimenLabelCss}">Usage guidance</p>
+  <div class="${partCss}">
+    <h3 class="${partTitleCss}">Guidance</h3>
     <ul class="${specimenListCss}">
       ${guidance.map((item) => `<li>${item}</li>`).join('')}
     </ul>
   </div>
-  <div class="${specimenBlockCss}">
-    <p class="${specimenLabelCss}">Copyable examples</p>
-    <div class="${specimenCodeStackCss}">
-      ${snippet('HTML', htmlCode)}
-      ${snippet('Panda', pandaCode)}
-    </div>
+  <div class="${partCss}">
+    <h3 class="${partTitleCss}">Code</h3>
+    ${snippet(title, 'HTML', htmlCode)}
+    ${snippet(title, 'Panda', pandaCode)}
   </div>
+  ${backToContents}
 </section>`
+}
 
-export const componentsBody = `
-<div class="${wrapCss} ${compMainCss}">
-  <h1 class="${compTitleCss}">Components</h1>
-  <p class="${ledeCss}">Seven documented specimens pair preview states, concise guidance, and copyable snippets without implying a live backend. The site-wide System/Light/Dark preference lives in the header.</p>
-
-  <div class="${specimenGridCss} ${compSectionCss}">
+const specimensHtml = `
     ${specimen({
       id: 'link-specimen',
       title: 'Links',
@@ -188,7 +186,7 @@ const proseLink = css({
         'Disabled buttons should explain why elsewhere when the next step is not obvious.',
       ],
       htmlCode: `
-<button type="button" aria-pressed="true">
+<button class="btn btn--variant_primary" type="button" aria-pressed="true">
   Sample alerts on
 </button>`,
       pandaCode: `
@@ -292,8 +290,8 @@ const disabledField = css({ opacity: '0.55', cursor: 'not-allowed' })`,
         `Native buttons already support Space and Enter, so <code class="${codeCss}">role="switch"</code> can build on that behavior.`,
       ],
       htmlCode: `
-<button type="button" role="switch" aria-checked="false"
-  aria-labelledby="alerts-label">
+<button class="switchTrack" type="button" role="switch"
+  aria-checked="false" aria-labelledby="alerts-label">
   <span class="knob"></span>
 </button>
 <span id="alerts-label">Email alerts</span>`,
@@ -307,7 +305,7 @@ const switchOn = switchTrack({ on: true })`,
       title: 'Cards and status',
       blurb: 'Sample scan cards stay obviously static. Icons and text communicate state together so the specimen does not rely on color alone.',
       preview: `
-        <p class="${captionCss}">Sample scan results</p>
+        <p class="${previewCaptionCss}">Sample scan results</p>
         <div class="${gridCss}">
           <div class="${cardCss}">
             <p class="${captionCss}">Sample result</p>
@@ -325,25 +323,25 @@ const switchOn = switchTrack({ on: true })`,
       states: [
         stateTile('Passing', `
           <div class="${cardCss}">
-            <h3 class="${cardHeadingCss}">Accessibility summary</h3>
+            <h4 class="${cardHeadingCss}">Accessibility summary</h4>
             <p class="${cardBodyCss}">Keyboard checks passed in this sample.</p>
             <div class="${statusCss} ${statusPositiveCss}"><span aria-hidden="true">&#10003;</span><span>Passing sample</span></div>
           </div>`),
         stateTile('Informational', `
           <div class="${cardCss}">
-            <h3 class="${cardHeadingCss}">Queue note</h3>
+            <h4 class="${cardHeadingCss}">Queue note</h4>
             <p class="${cardBodyCss}">This card shows static copy only; no network request has been sent.</p>
             <div class="${statusCss} ${statusInfoCss}"><span aria-hidden="true">&#9432;</span><span>Sample only</span></div>
           </div>`),
         stateTile('Warning', `
           <div class="${cardCss}">
-            <h3 class="${cardHeadingCss}">Images review</h3>
+            <h4 class="${cardHeadingCss}">Images review</h4>
             <p class="${cardBodyCss}">One decorative image still needs an empty alt attribute.</p>
             <div class="${statusCss} ${statusWarningCss}"><span aria-hidden="true">&#9888;</span><span>Review before publish</span></div>
           </div>`),
         stateTile('Critical', `
           <div class="${cardCss}">
-            <h3 class="${cardHeadingCss}">Form submission</h3>
+            <h4 class="${cardHeadingCss}">Form submission</h4>
             <p class="${cardBodyCss}">The contact form posts to an endpoint that returns an error.</p>
             <div class="${statusCss} ${statusCriticalCss}"><span aria-hidden="true">&#10005;</span><span>Blocks publish</span></div>
           </div>`),
@@ -405,8 +403,10 @@ const criticalStatus = css({ color: 'critical' })`,
         'If the layout is already known, skeletons can reduce surprise while content arrives.',
       ],
       htmlCode: `
-<div role="status" aria-label="Loading sample results"></div>
-<p>Preparing sample scan results</p>`,
+<div role="status">
+  <div class="spinner" aria-hidden="true"></div>
+  Preparing sample scan results
+</div>`,
       pandaCode: `
 const busySpinner = spinner()
 const loadingSkeleton = skeleton()`,
@@ -438,10 +438,10 @@ const loadingSkeleton = skeleton()`,
         `Use ${tokenCode('columns')} for a fixed count and ${tokenCode('minChildWidth')} (a CSS length) when items should wrap on their own. Both keep every track inside a 320px viewport.`,
       ],
       htmlCode: `
-<main class="container">
-  <section class="stack">
+<main class="${container()}">
+  <section class="${stack({ gap: '6' })}">
     <h2>Scan results</h2>
-    <ul class="grid">…</ul>
+    <ul class="${grid({ minChildWidth: '240px' })}">…</ul>
   </section>
 </main>`,
       pandaCode: `
@@ -452,8 +452,13 @@ const section = stack({ gap: '6' })               // column, 24px gap
 const results = grid({ minChildWidth: '240px' })  // wraps, never overflows
 const stats = grid({ columns: { base: 2, md: 4 } })`,
     })}
-
-  </div>
-</div>
 `
 
+export const componentsBody = `
+<div class="${wrapCss} ${compMainCss}">
+  <h1 class="${compTitleCss}">Components</h1>
+  <p class="${ledeCss}">Each component comes with its states, guidance on using it, and code to copy. The examples are static samples, with no live service behind them.</p>
+  ${referenceLayout(contents, specimensHtml)}
+  <p class="${visuallyHiddenCss}" id="copy-status" role="status"></p>
+</div>
+`
