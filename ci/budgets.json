@@ -1,6 +1,6 @@
 {
   "reviewedAt": "2026-12-22",
-  "supportedRuntime": "Node 20.x",
+  "supportedRuntime": "Node 24.x",
   "report": "dist/measurements.json",
   "schema": "dist/measurements.schema.json",
   "baselines": {
