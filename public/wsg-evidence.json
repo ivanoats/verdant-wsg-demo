@@ -156,7 +156,7 @@
       ],
       "status": "verified",
       "date": "2026-12-23",
-      "scope": "Form, focus, theme and motion examples in the component gallery, and layout at 320px. CI tests Chromium only. On a real phone, only theme persistence and offline reload were checked. Safari on a Mac, Android, screen readers, real Windows contrast themes and usability sessions remain open.",
+      "scope": "Form, focus, theme and motion examples in the component gallery, and layout at 320px. CI tests Chromium only. On a real phone, only theme persistence and offline reload were checked, and Safari on a Mac had one informal pass of the home page. Android, screen readers, real Windows contrast themes and usability sessions remain open.",
       "tool": {
         "name": "npm run verify:ci",
         "version": "Node 24, PandaCSS 1.12.3, Playwright 1.63.0 with Chromium, axe-core 4.13.0"
