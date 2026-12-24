@@ -321,10 +321,10 @@ const box = fieldCheck()   // checkbox or radio`,
           <div>
             <p class="${captionCss}">Live specimen</p>
             <div class="${switchRowCss}">
-              <button type="button" class="${switchOffCss}" role="switch" aria-checked="false" aria-labelledby="specimen-switch-label" id="theme-switch">
+              <button type="button" class="${switchOffCss}" role="switch" aria-checked="false" id="theme-switch">
                 <span class="knob"></span>
               </button>
-              <span class="${labelCss}" id="specimen-switch-label">Email alerts</span>
+              <label class="${labelCss}" for="theme-switch">Email alerts</label>
             </div>
           </div>
           <p class="${noteCss}">Demonstration only: the site-wide System/Light/Dark preference lives in the header. This specimen keeps its track and knob in sync with its own state.</p>
@@ -359,10 +359,10 @@ const box = fieldCheck()   // checkbox or radio`,
       ],
       htmlCode: `
 <button class="switchTrack" type="button" role="switch"
-  aria-checked="false" aria-labelledby="alerts-label">
+  aria-checked="false" id="alerts">
   <span class="knob"></span>
 </button>
-<span id="alerts-label">Email alerts</span>`,
+<label for="alerts">Email alerts</label>`,
       pandaCode: `
 const switchOff = switchTrack()
 const switchOn = switchTrack({ on: true })`,
