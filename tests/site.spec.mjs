@@ -148,6 +148,77 @@ test('the hero links to the green web page', async ({ page }) => {
   await expectNoHorizontalScroll(page)
 })
 
+test('jump links reach every section of the long reference pages', async ({ page }) => {
+  for (const path of ['/components', '/tokens']) {
+    await page.goto(path)
+    const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link')
+    const targets = await links.evaluateAll((nodes) => nodes.map((node) => [node.getAttribute('href').slice(1), node.textContent]))
+    const headings = await page.locator('main h2').evaluateAll((nodes) => nodes.map((node) => [node.id, node.textContent]))
+    expect(targets.length).toBeGreaterThan(5)
+    expect(targets).toEqual(headings)
+    await links.last().click()
+    await expect(page.locator(`#${targets.at(-1)[0]}`)).toBeInViewport()
+  }
+})
+
+test('copy buttons copy their own code example, or select it when copying is blocked', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/components')
+  const button = page.getByRole('button', { name: 'Copy Panda example for Buttons' })
+  const code = await page.locator('figure', { has: button }).locator('code').textContent()
+  await button.click()
+  await expect(page.locator('#copy-status')).toHaveText('Copied the Panda example for Buttons.')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code)
+
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')) })
+  await page.getByRole('button', { name: 'Copy HTML example for Links' }).click()
+  await expect(page.locator('#copy-status')).toHaveText(/copying was blocked/i)
+  expect(await page.evaluate(() => window.getSelection().toString())).toContain('field guidance')
+})
+
+test('a later copy keeps its message when an earlier one would have expired', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.clock.install()
+  await page.goto('/components')
+  const button = (name) => page.locator('[data-copy]', { hasText: `${name} example for Buttons` })
+  const status = page.locator('#copy-status')
+  await button('HTML').click()
+  await expect(status).toHaveText('Copied the HTML example for Buttons.')
+  await page.clock.runFor(3000)
+  await button('Panda').click()
+  await expect(status).toHaveText('Copied the Panda example for Buttons.')
+  await expect(button('HTML')).toHaveText(/^Copy\b/)
+  await page.clock.runFor(2000)
+  await expect(status).toHaveText('Copied the Panda example for Buttons.')
+  await expect(button('Panda')).toHaveText(/^Copied/)
+  await page.clock.runFor(2500)
+  await expect(status).toHaveText('')
+  await expect(button('Panda')).toHaveText(/^Copy\b/)
+})
+
+test('the layout HTML example is styled when pasted', async ({ page }) => {
+  await page.goto('/components')
+  const figure = page.locator('figure', { has: page.locator('[data-copy]', { hasText: 'HTML example for Layout' }) })
+  const code = await figure.locator('code').textContent()
+  const styles = await page.evaluate((html) => {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.append(host)
+    const style = (selector) => getComputedStyle(host.querySelector(selector))
+    return { page: style('main').maxWidth, section: style('section').rowGap, results: style('ul').display }
+  }, code)
+  expect(styles).toEqual({ page: '1080px', section: '24px', results: 'grid' })
+})
+
+test('code examples are readable without scripts, and dead copy buttons stay hidden', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto('/components')
+  await expect(page.locator('main figure code').first()).toBeVisible()
+  await expect(page.locator('[data-copy]').first()).toBeHidden()
+  await context.close()
+})
+
 test('the reference pages fit a 320px screen and are reachable from the header', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto('/')
@@ -168,6 +239,77 @@ test('text follows the browser font-size setting', async ({ page }) => {
   expect(await size('h1')).toBe(before.title * 2)
   await page.setViewportSize({ width: 375, height: 900 })
   await expectNoHorizontalScroll(page)
+})
+
+const boxStyle = (locator) => locator.evaluate((el) => {
+  const { borderTopColor, borderTopWidth, backgroundColor, opacity } = getComputedStyle(el)
+  const mark = getComputedStyle(el, '::before')
+  return { border: borderTopColor, width: borderTopWidth, background: backgroundColor, opacity, mark: mark.content === 'none' ? null : mark.backgroundColor }
+})
+const rgb = (hex) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`
+
+for (const theme of ['light', 'dark']) {
+  test(`field states come from the package recipes in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
+    await page.goto('/components')
+    const color = (name) => rgb(themeTokens[name][theme])
+    const plain = await boxStyle(page.locator('#site-url'))
+    // Required and empty is not an error until the page says so.
+    expect(plain.border).toBe(color('border.control'))
+    expect(await boxStyle(page.locator('#site-url-error'))).toMatchObject({ border: color('critical'), width: '2px' })
+    expect(await boxStyle(page.locator('#site-url-readonly'))).toMatchObject({ border: color('positive'), background: color('surface.100') })
+    expect((await boxStyle(page.locator('#site-url-disabled'))).opacity).toBe('0.55')
+    // Selects and disabled inputs match :read-only but must not look read-only.
+    for (const id of ['#scan-schedule', '#scan-notes', '#site-url-disabled']) {
+      expect((await boxStyle(page.locator(id))).background).toBe(color('surface.200'))
+    }
+  })
+}
+
+test('checkboxes and radios show each state and keep a 44px target', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/components')
+  const gallery = page.locator('section[aria-labelledby="choice-specimen-title"]')
+  const color = (name) => rgb(themeTokens[name].light)
+  for (const row of await gallery.locator('label').all()) {
+    expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  }
+  const checkbox = gallery.getByRole('checkbox', { name: 'Accessibility checks' })
+  expect((await boxStyle(checkbox)).mark).toBeNull()
+  await gallery.getByText('Accessibility checks').click()
+  await expect(checkbox).toBeChecked()
+  expect(await boxStyle(checkbox)).toMatchObject({ border: color('accent'), background: color('accent'), mark: color('accent.ink') })
+  await checkbox.evaluate((el) => { el.checked = false; el.indeterminate = true })
+  expect((await boxStyle(checkbox)).mark).toBe(color('accent.ink'))
+  // An error outranks the checked look, and a radio takes it from its group.
+  await checkbox.evaluate((el) => { el.setAttribute('aria-invalid', 'true') })
+  expect(await boxStyle(checkbox)).toMatchObject({ border: color('critical'), width: '2px' })
+  const radio = gallery.getByRole('radio', { name: 'Summary' })
+  await radio.evaluate((el) => {
+    const group = el.closest('fieldset')
+    group.setAttribute('role', 'radiogroup')
+    group.setAttribute('aria-invalid', 'true')
+  })
+  expect(await boxStyle(radio)).toMatchObject({ border: color('critical'), width: '2px' })
+  // A radio group with nothing chosen matches :indeterminate; it must stay empty.
+  await radio.evaluate((el) => { el.checked = false })
+  expect((await boxStyle(radio)).mark).toBeNull()
+})
+
+test('checkboxes and radios stay readable in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await page.goto('/components')
+  const gallery = page.locator('section[aria-labelledby="choice-specimen-title"]')
+  const on = await boxStyle(gallery.getByRole('checkbox', { name: 'Page weight' }))
+  const radio = await boxStyle(gallery.getByRole('radio', { name: 'Summary' }))
+  const disabled = await boxStyle(gallery.getByRole('checkbox', { name: 'Always included' }))
+  for (const state of [on, radio, disabled]) {
+    expect(state.border).not.toBe(state.background)
+    expect(state.mark).not.toBe(state.background)
+    expect(state.opacity).toBe('1')
+  }
+  expect(disabled.border).not.toBe(on.border)
+  expect(disabled.mark).not.toBe(on.mark)
 })
 
 test('the home page switch works by keyboard and label, and the theme control by keyboard', async ({ page }) => {

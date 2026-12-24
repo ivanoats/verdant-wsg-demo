@@ -87,7 +87,7 @@ Start with the layout and global styles, then one page. Get it working before th
 
 The rules that matter most:
 
-- **Use a recipe where one exists** (`button`, `card`, `fieldInput`, `switchTrack`). Adjust it with `cx(button(), css({ … }))`; `css()` wins over recipes.
+- **Use a recipe where one exists** (`button`, `card`, `fieldInput`, `fieldCheck`, `fieldChoice`, `switchTrack`). Adjust it with `cx(button(), css({ … }))`; `css()` wins over recipes.
 - **Always set `lineHeight` with `fontSize`.** Verdant's body line height is a fixed 24px and is inherited, so small text on its own ends up too loose and large text overlaps.
 - **Put status text on `surface.200`.** `positive`, `info`, `warning` and `critical` are contrast-checked as text on that surface only.
 - **Use `border` for dividers and `border.control` for controls.** `border` is too faint to mark the edge of an input.

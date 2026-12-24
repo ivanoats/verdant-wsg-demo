@@ -141,7 +141,7 @@ Every token carries a light and a dark value, so `_dark` is handled for you. **U
 
 Use each `*.ink` token as the label color on its matching solid status fill. For a neutral fifth step in a five-level scale, use `ink` on `surface.200`; both are verified in light, dark and increased-contrast modes.
 
-21 foreground/background pairings are verified in both themes on every build. The worst text pairing measures **4.80:1** against a 4.5:1 floor, and the worst functional pairing (borders, focus rings) **4.35:1** against a 3:1 floor. Under `prefers-contrast: more` a stronger token set swaps in, verified at 7:1 for text and 4.5:1 for boundaries.
+23 foreground/background pairings are verified in both themes on every build. The worst text pairing measures **4.80:1** against a 4.5:1 floor, and the worst functional pairing (borders, focus rings) **4.35:1** against a 3:1 floor. Under `prefers-contrast: more` a stronger token set swaps in, verified at 7:1 for text and 4.5:1 for boundaries.
 
 Without an explicit theme override, both the standard and increased-contrast colours follow Panda's `dark` condition (a `prefers-color-scheme: dark` media query by default). If another preset or your configuration replaces it with a selector, both colour sets follow that selector. Explicit `data-theme-override` choices still take precedence.
 
@@ -153,7 +153,9 @@ The `foliage.*` illustration colours are decorative and are **not** contrast-ver
 | --- | --- | --- |
 | `button` | `variant: primary \| secondary` | 44px minimum target; moves 1px while pressed; toggle look follows `aria-pressed` |
 | `card` | — | Raised surface, token border and radius |
-| `fieldInput` | — | 44px minimum; styled placeholder, focus and read-only states |
+| `fieldInput` | `status: success` | For `input`, `select` and `textarea`. 44px minimum; styled placeholder, focus, read-only, error and disabled states |
+| `fieldCheck` | — | For `type="checkbox"` and `type="radio"`; checked, mixed, error and disabled states |
+| `fieldChoice` | — | The label around a `fieldCheck` and its text; makes the row a 44px target |
 | `switchTrack` | `on: true` | Visual state follows `aria-checked`, including in forced colors |
 | `spinner` | `preview: true` | Animates only under `prefers-reduced-motion: no-preference`, and only in `preview` |
 | `skeleton` | `preview: true` | Same bounded-motion rule |
@@ -162,6 +164,38 @@ The `foliage.*` illustration colours are decorative and are **not** contrast-ver
 import { button, card } from '../styled-system/recipes'
 const primary = button({ variant: 'primary' })
 ```
+
+#### Form states
+
+Error, read-only and disabled looks follow the HTML, so what people see can't drift from what assistive technology announces:
+
+| State | How to set it |
+| --- | --- |
+| Error | `aria-invalid="true"` on the control. For radios, put it on the group: `<fieldset role="radiogroup" aria-invalid="true">` |
+| Success | `fieldInput({ status: 'success' })`, because HTML has no attribute for it |
+| Disabled, read-only | The `disabled` and `readonly` attributes |
+| Mixed checkbox | The `indeterminate` property, from JavaScript |
+
+A border color is never enough on its own. Add a message and link it to the control with `aria-describedby`:
+
+```js
+import { css } from '../styled-system/css'
+import { fieldInput, fieldCheck, fieldChoice } from '../styled-system/recipes'
+
+const errorText = css({ fontSize: 'bodySm', lineHeight: 'bodySm', color: 'critical' })
+
+const form = `
+<label for="email">Email</label>
+<input class="${fieldInput()}" id="email" type="email" aria-invalid="true" aria-describedby="email-error">
+<p class="${errorText}" id="email-error">Add the part after the @ sign.</p>
+
+<label class="${fieldChoice()}">
+  <input class="${fieldCheck()}" type="checkbox" name="updates">
+  <span>Email me about updates</span>
+</label>`
+```
+
+An empty required field is not styled as an error until you set `aria-invalid`. Selects keep the browser's own arrow.
 
 Motion is opt-in by design. The animated variants are bounded to a finite number of iterations rather than looping forever, so a loading state does not animate indefinitely.
 
@@ -199,10 +233,10 @@ For reference, the demo site ships about 15 KiB for initial render, Brotli-compr
 
 Honest limits in 0.x:
 
-- The [gallery](https://verdant-design.org/components) shows required, error, read-only success and disabled fields, but the preset only styles the base input and its placeholder, focus and read-only states. Error, success and disabled styling, hint wiring with `aria-describedby`, `aria-invalid` and actionable error text are yours to add; the gallery's snippets are a starting point.
+- The preset styles form controls, not whole forms. Labels, hints, error text and the `aria-describedby` and `aria-invalid` wiring are yours to add; the [gallery's](https://verdant-design.org/components) snippets are a starting point. There is no recipe for file, range or color inputs.
 - The preset gives links an underline and accent colour but no visited or active styling. The gallery's link specimen has a visited style you can copy.
 - Release notes and a package changelog are generated by [release-please](RELEASING.md) for new releases.
-- Contrast is verified for the 21 documented pairings, not for every possible token combination.
+- Contrast is verified for the 23 documented pairings, not for every possible token combination.
 - The theme runtime is a static file whose constants mirror `src/theme.mjs`. They are kept in sync by a test, but there is no single generated source.
 
 ## Working on the preset itself

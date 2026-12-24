@@ -23,8 +23,9 @@ export default defineConfig({
   theme: { extend: { breakpoints: { sm: '40rem', md: '48rem', lg: '64rem' } } },
   include: [],
   outdir: 'styled-system',
-  // List only the recipes the pages use.
-  staticCss: { recipes: { button: ['*'], card: ['*'], fieldInput: ['*'] } },
+  // List only the recipes the pages use. fieldCheck and fieldChoice need a
+  // version newer than 0.2.
+  staticCss: { recipes: { button: ['*'], card: ['*'], fieldInput: ['*'], fieldCheck: ['*'], fieldChoice: ['*'] } },
 })
 ```
 
@@ -46,6 +47,7 @@ This example comes to about 3 KiB compressed. Add `styled-system/` to `.gitignor
 <button class="btn btn--variant_secondary" type="button">Cancel</button>
 <div class="card">…</div>
 <input class="fieldInput" id="email" type="email">
+<label class="fieldChoice"><input class="fieldCheck" type="checkbox" name="updates"><span>Email me updates</span></label>
 ```
 
 In the site's own CSS, replace values with variables: `var(--colors-ink-muted)`, `var(--spacing-4)`, `var(--radii-md)`, `var(--font-sizes-body-sm)` with `var(--line-heights-body-sm)`. The names are the token names with dots and capitals turned into hyphens.
