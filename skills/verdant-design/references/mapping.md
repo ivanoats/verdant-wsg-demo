@@ -1,6 +1,6 @@
 # Mapping styles to Verdant
 
-For Verdant 0.2.0. The installed package is the authority: `src/tokens.mjs` and `src/theme.mjs`.
+For Verdant 0.3.0. The installed package is the authority: `src/tokens.mjs` and `src/theme.mjs`.
 
 ## What Verdant does not define
 
@@ -14,6 +14,7 @@ These come from Panda's own token preset or from the preset you are replacing. W
 | Shadows other than `sm` | `md`, `lg` | `sm`, or a border |
 | Color scales | `gray.500`, `blue.9`, `colorPalette.9` | A semantic color below |
 | `zIndex` tokens | `modal`, `dropdown` | A number |
+| Radii named `l1`, `l2`, `l3` | Park UI's radii | `sm`, `md`, `lg` |
 
 If a site relies on many of these, adding `@pandacss/preset-panda` before Verdant keeps them working. The cost is a second scale that new code can drift back to.
 
@@ -35,6 +36,10 @@ If a site relies on many of these, adding `@pandacss/preset-panda` before Verdan
 | Text on a solid status fill | `positive.ink`, `info.ink`, `warning.ink`, `critical.ink` | |
 
 Only the pairings in `verifiedPairings` (exported from `@sustainablewebsites/verdant-design/tokens`) are contrast-checked. Never use `foliage.*` or `sunlight` for text or status. They are for illustration.
+
+There is no token for the shade behind a dialog. Use a literal, such as `rgba(0, 0, 0, 0.5)`.
+
+For a header or banner, use `surface.200` with `ink` text and a bottom border. On a solid `accent` bar the focus ring is hard to see, because it is only checked against the surfaces.
 
 Verdant has no fainter text than `ink.muted`. Where a design had three levels of gray, use size or position for the third.
 
@@ -100,6 +105,8 @@ Set both properties to the same name.
 | `displayMd` | 24/32 | `2xl` |
 | `displayLg` | 32/40 | `3xl`, `4xl` |
 
+For anything larger, such as a big number, write a literal in `rem` with a `lineHeight` of `1` to `1.2`: `fontSize: '3rem', lineHeight: '1'`. Pixels would ignore the reader's font size setting.
+
 A paragraph that wraps at `label` size is tight at 16px. Use `bodySm` for it if there is room.
 
 ## Recipes and patterns
@@ -116,6 +123,22 @@ A paragraph that wraps at `label` size is tight at 16px. Use `bodySm` for it if 
 | Checkbox or radio | `fieldCheck()` on the input and `fieldChoice()` on the label around it. Versions up to 0.2 lack both: use the native control with `accentColor: 'accent'` |
 | Combobox, menu, dialog | No recipe. Keep the existing component and style it with tokens |
 | Page wrapper, column, grid | `container()`, `stack({ gap })`, `grid({ columns })` |
+
+### Recipes with parts
+
+Park UI's `card()`, `dialog()` and similar return an object of class names: `card().root`, `.header`, `.body`, `.title`. Verdant's `card()` returns one class name. Without TypeScript nothing warns you: `card().root` is `undefined`, and the element loses its styles.
+
+| Was | Write |
+| --- | --- |
+| `styles.root` | `card()`, which already has 16px padding |
+| `styles.header`, `.body`, `.footer` | Drop the class. Add spacing between the parts with `marginBottom` or `stack({ gap })` |
+| `styles.title`, `.description` | `css()` with a font size and matching line height; `ink.muted` for the description |
+| `link()` | Nothing. Verdant styles every `a` |
+| Dialog backdrop | `position: 'fixed', inset: '0'`, a `zIndex` and the literal shade above |
+| Dialog positioner | `position: 'fixed', inset: '0', display: 'flex', padding: '4', overflowY: 'auto'` and the same `zIndex` |
+| Dialog content | `cx(card(), css({ width: '100%', maxWidth: '448px', margin: 'auto' }))` |
+
+`button` has no `size`, and no `ghost`, `outline` or `solid`: use `primary` for `solid` and `secondary` for the rest.
 
 Things to look for afterwards:
 
