@@ -18,6 +18,8 @@
     "test:unit": "node --test tests/service-worker.test.mjs tests/measurements.test.mjs tests/theme-contract.test.mjs tests/package-types.test.mjs",
     "test:browser": "playwright test",
     "test": "npm run test:unit && npm run test:browser",
+    "pilot:serve": "node pilot/account-settings/serve.mjs",
+    "pilot:baseline": "node pilot/account-settings/measure.mjs",
     "verify:ci": "npm run build && npm run check:budgets && npm test"
   },
   "license": "ISC",

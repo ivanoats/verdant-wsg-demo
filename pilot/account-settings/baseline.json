@@ -1,0 +1,72 @@
+{
+  "environment": {
+    "node": "v24.24.0",
+    "chromium": "159.0.8154.112",
+    "@pandacss/dev": "1.12.3",
+    "@playwright/test": "1.63.0",
+    "@sustainablewebsites/verdant-design": "0.3.0"
+  },
+  "versions": {
+    "unstyled": {
+      "requests": 1,
+      "transferBytes": 593,
+      "html": {
+        "raw": 2024,
+        "gzip": 826,
+        "brotli": 593
+      },
+      "css": {
+        "raw": 0,
+        "gzip": 0,
+        "brotli": 0
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "dark": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        }
+      }
+    },
+    "panda": {
+      "requests": 2,
+      "transferBytes": 4277,
+      "html": {
+        "raw": 2873,
+        "gzip": 1008,
+        "brotli": 745
+      },
+      "css": {
+        "raw": 15980,
+        "gzip": 4035,
+        "brotli": 3532
+      },
+      "targetHeights": {
+        "username": 44,
+        "email": 44,
+        "backup-email": 44,
+        "organization": 44,
+        "updates-choice": 44,
+        "save": 44,
+        "cancel": 44
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "light dark",
+          "color": "rgb(28, 26, 21)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "dark": {
+          "colorScheme": "light dark",
+          "color": "rgb(241, 237, 226)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        }
+      }
+    }
+  }
+}

@@ -16,6 +16,9 @@ pilot. Stop before publishing packages or promising support for another stack.
 
 ### 1. Capture the Panda reference
 
+The form, its tests and the measurements are in
+[`pilot/account-settings`](../pilot/account-settings/README.md).
+
 - Build a fixture with a card, labeled email field, checkbox and label,
   primary save button and secondary cancel button. Include help text, an
   associated error message and disabled and read-only examples.
