@@ -20,8 +20,10 @@ pilot. Stop before publishing packages or promising support for another stack.
   primary save button and secondary cancel button. Include help text, an
   associated error message and disabled and read-only examples.
 - Record the expected roles, names, keyboard order, focus treatment, target
-  sizes and color pairs. Include a sibling control outside the fixture to
-  detect unintended changes to host styles.
+  sizes and color pairs. Place a native `<input type="date">` outside the
+  fixture as a sibling control. Record its computed `color-scheme`, text and
+  background colors before loading Verdant under both light and dark system
+  preferences. Compare against the matching baseline after loading Verdant.
 - Save screenshots and measurements for the Panda version and matching
   unstyled HTML. Record tool versions, commands and the baseline commit.
   Agree on compressed CSS and total transfer limits before adding adapters.
@@ -45,8 +47,9 @@ pilot. Stop before publishing packages or promising support for another stack.
 - Settle how the standalone CSS meets the host's own styles, and record the
   choice in the ADR before step 3. Start with cascade layers, because the
   preset's theme overrides depend on layer order. The catch is that a host's
-  unlayered `button {}` or `* { padding: 0 }` rule beats any layered Verdant
-  rule. Try both rules against the fixture. If layers fail, test unlayered
+  unlayered `button { background: transparent; border: 0; }` and
+  `* { padding: 0; }` override normal layered declarations for the same
+  properties. Try both rules against the fixture. If layers fail, test unlayered
   classes and rework the theme overrides to match.
 - Extend `tests/theme-contract.test.mjs` and `tests/package-types.test.mjs`.
   Pack the workspace and install the tarball in isolated Panda 1 and Panda 2
@@ -67,6 +70,9 @@ already load without Panda installed. Add a test that keeps it that way.
 - Emit deterministic, namespaced custom properties and opt-in component
   classes. Limit the preset's global `body`, link and focus rules to Verdant
   components, so the host is not restyled and buttons keep their focus ring.
+  In the standalone build, apply every `color-scheme` declaration to Verdant
+  components only, including explicit theme choices. Leave the host's
+  `html` element and unrelated native controls unchanged.
   Keep the variables separately importable. Avoid a global reset.
   Fail generation on name collisions, unresolved values or missing modes.
 - Follow the system color scheme without JavaScript. Honor an explicit
@@ -109,7 +115,8 @@ instructions, unsupported states and results from the following checks.
 | --- | --- |
 | Themes | Compare computed styles in light and dark, each with normal and increased contrast. Test system changes and explicit overrides. Repeat on a light-only host page with the system set to dark. |
 | Contrast | Exercise every declared pair in rendered CSS. Require 4.5:1 for text and 3:1 for functional boundaries, rising to 7:1 and 4.5:1 in increased contrast. |
-| Host styles | Add unlayered `button {}` and `* { padding: 0 }` rules to the host page. Record which Verdant styles they override and the documented fix. |
+| Host styles | Apply both unlayered rules from step 2. Verify the primary button retains its fill, the secondary button its border and both their padding. Record any required fix and repeat the checks with it applied. |
+| Host isolation | Verify the sibling date input matches its host baseline for each system preference, including when Verdant is pinned to the opposite scheme. |
 | Interaction | Run axe and Playwright. Check keyboard order, activation, visible focus, error association, forced colors and 44 px minimum targets for the pilot controls. |
 | Manual review | Record browser and assistive technology used to check labels, errors and checkbox state. Mark untested combinations explicitly. |
 | Cost | Report raw and compressed CSS, JS, cold page transfer and request counts with identical content, assets, compression and cache settings. No added styling runtime. |
