@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -80,6 +80,20 @@ test('dark tokens follow the OS when an earlier preset extends the dark conditio
     const darkSurface = `--colors-surface-100: ${themeTokens['surface.100'].dark};`
     assert.match(css, new RegExp(`@media \\(prefers-color-scheme: dark\\) \\{\\s*:where\\(:root, :host\\) \\{\\s*${darkSurface}`))
     assert.doesNotMatch(css, /\.dark \{/)
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
+
+// The standalone CSS and Tailwind outputs read the values from projects that
+// don't have Panda. A copy outside this workspace can't resolve it either.
+test('tokens and theme load without Panda installed', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'verdant-values-'))
+  const load = (entry) => execFileSync(process.execPath, ['--input-type=module', '--eval', `await import('./src/${entry}.mjs')`], { cwd: directory, stdio: 'pipe' })
+  try {
+    cpSync('packages/verdant-design/src', join(directory, 'src'), { recursive: true })
+    for (const entry of ['theme-values', 'theme', 'tokens']) load(entry)
+    assert.throws(() => load('preset'), /Cannot find package '@pandacss\/dev'/)
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }

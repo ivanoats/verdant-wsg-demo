@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test'
 import { targets } from './expected.mjs'
 import { brotli, serveFixture } from './serve.mjs'
 
-const VERSIONS = ['unstyled', 'panda']
+const VERSIONS = ['unstyled', 'panda', 'prefixed', 'unlayered']
 const VIEWPORT = { width: 1024, height: 900 }
 const BASELINE = new URL('baseline.json', import.meta.url)
 
