@@ -117,6 +117,7 @@ Tradeoffs:
 - `tests/a11y.spec.mjs` runs [axe-core](https://github.com/dequelabs/axe-core) on every page (`/`, `/components`, `/tokens`, `/evidence`, `/green-web`, the 404 and the offline page) for WCAG 2.x A and AA rules, in light, dark and both high-contrast modes.
 - `tests/visual.spec.mjs` screenshots each gallery specimen in light, dark and high contrast and compares it with the baselines in `tests/__screenshots__`. Baselines are rendered on the pinned `ubuntu-24.04` runner, so these tests are skipped locally unless `VISUAL=1`. When a visual change is intended, add the `update-screenshots` label to the PR. `.github/workflows/update-screenshots.yml` then re-renders the baselines and commits them to the branch, where the image diff is reviewed like code.
 - `tests/account-settings.spec.mjs` checks the [portability pilot's reference form](pilot/account-settings/README.md) for names, keyboard use, focus, target sizes, colors and page weight. The form is served on its own port and is not part of the site.
+- `tests/package-consumers.test.mjs` packs `@sustainablewebsites/verdant-design`, installs it in separate Panda 1 and Panda 2 projects, and builds each with and without a class prefix. It needs the npm registry.
 
 The run uploads the measurement report, its schema, the offline-cache contract, the audit and, on failure, Playwright's `test-results/` (including expected/actual/diff images) as artifacts. Assistive-technology, cross-device and usability checks stay manual and are tracked in [`VALIDATION.md`](./VALIDATION.md).
 
@@ -200,7 +201,7 @@ See the site itself for the full decision-to-guideline mapping.
 
 ## Theme contract
 
-`packages/verdant-design/src/theme.mjs` is the authoritative theme module. It exports:
+`packages/verdant-design/src/theme-values.mjs` holds the theme values, with no styling tool in them. `panda.mjs` beside it turns them into Panda's nested tokens and variable names. The public `/theme` entry, `theme.mjs`, exports both:
 
 - `themeTokens`, `semanticColorTokens`, `explicitThemeVars`, `themeVarName`
 - `highContrastTokens`, `highContrastVars`

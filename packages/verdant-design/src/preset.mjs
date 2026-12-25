@@ -5,14 +5,17 @@
 // `include`/`outdir` (see the repo's panda.config.ts for a worked example).
 import { definePreset } from '@pandacss/dev'
 import { fontFamilyTokens, spacingTokens, radiiTokens, fontSizeTokens, lineHeightTokens } from './tokens.mjs'
-import { explicitThemeVars, highContrastVars, semanticColorTokens, themeOverrideAttr, themeResolvedAttr } from './theme.mjs'
+import { themeOverrideAttr, themeResolvedAttr } from './theme-values.mjs'
+import { pandaNames, semanticColorTokens, semanticShadowTokens, themeVars } from './panda.mjs'
 
 const important = (vars) =>
   Object.fromEntries(Object.entries(vars).map(([name, value]) => [name, `${value} !important`]))
 
 const forcedColors = '@media (forced-colors: active)'
 
-export const verdantPreset = definePreset({
+// Panda prefixes recipes and token references by itself, but not the class and
+// variable names written out in selectors and globalCss. Those come from here.
+const presetWith = ({ classes, vars }) => definePreset({
   name: 'verdant-design',
   conditions: {
     // `extend` so this holds beside other presets that extend `dark` themselves:
@@ -36,12 +39,7 @@ export const verdantPreset = definePreset({
           ...semanticColorTokens,
         },
         shadows: {
-          sm: {
-            value: {
-              base: '0 1px 2px rgba(28,26,21,0.08), 0 1px 1px rgba(28,26,21,0.04)',
-              _dark: '0 1px 2px rgba(0,0,0,0.45), 0 1px 1px rgba(0,0,0,0.3)',
-            },
-          },
+          ...semanticShadowTokens,
         },
       },
       recipes: {
@@ -146,7 +144,7 @@ export const verdantPreset = definePreset({
           base: {
             display: 'flex', alignItems: 'flex-start', gap: '2', minHeight: '44px', paddingBlock: '10px',
             fontSize: 'body', lineHeight: 'body', cursor: 'pointer',
-            '& .fieldCheck': { marginTop: '2px' },
+            [`& .${classes.fieldCheck}`]: { marginTop: '2px' },
             '&:has(:disabled)': { color: 'ink.muted', cursor: 'not-allowed' },
           },
         },
@@ -281,21 +279,21 @@ export const verdantPreset = definePreset({
     // `base` (where globalCss lives), so a plain declaration here would lose
     // to them. `!important` in an earlier layer beats normal declarations in
     // any later layer, which is exactly the override an explicit choice needs.
-    [`html[${themeOverrideAttr}="light"]`]: important(explicitThemeVars.light),
-    [`html[${themeOverrideAttr}="dark"]`]: important(explicitThemeVars.dark),
+    [`html[${themeOverrideAttr}="light"]`]: important(vars.explicit.light),
+    [`html[${themeOverrideAttr}="dark"]`]: important(vars.explicit.dark),
     // prefers-contrast: more — stronger token values in whichever theme is
     // showing, plus thicker boundaries. Same !important reasoning as above;
     // these come later in the same layer, so they win over the plain theme.
     '@media (prefers-contrast: more)': {
       [`html:not([${themeOverrideAttr}])`]: {
-        ...important(highContrastVars.light),
-        _dark: important(highContrastVars.dark),
+        ...important(vars.highContrast.light),
+        _dark: important(vars.highContrast.dark),
       },
-      [`html[${themeOverrideAttr}="light"]`]: important(highContrastVars.light),
-      [`html[${themeOverrideAttr}="dark"]`]: important(highContrastVars.dark),
-      '.fieldInput, .fieldCheck, .btn--variant_secondary, .card': { borderWidth: '2px !important' },
+      [`html[${themeOverrideAttr}="light"]`]: important(vars.highContrast.light),
+      [`html[${themeOverrideAttr}="dark"]`]: important(vars.highContrast.dark),
+      [`.${classes.fieldInput}, .${classes.fieldCheck}, .${classes.btn}--variant_secondary, .${classes.card}`]: { borderWidth: '2px !important' },
       // Errors stay one step thicker than their neighbors.
-      '.fieldInput[aria-invalid=true], .fieldCheck[aria-invalid=true], [role=radiogroup][aria-invalid=true] .fieldCheck': { borderWidth: '3px !important' },
+      [`.${classes.fieldInput}[aria-invalid=true], .${classes.fieldCheck}[aria-invalid=true], [role=radiogroup][aria-invalid=true] .${classes.fieldCheck}`]: { borderWidth: '3px !important' },
       ':focus-visible': { outlineWidth: '3px !important' },
       'a': { textDecorationThickness: '0.12em' },
     },
@@ -319,21 +317,37 @@ export const verdantPreset = definePreset({
     '@keyframes hillRise': { from: { opacity: '0', transform: 'translateY(40px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
     '@keyframes sprout': { from: { transform: 'scale(0.2)', opacity: '0' }, to: { transform: 'scale(1)', opacity: '1' } },
     '@keyframes sunRise': { from: { opacity: '0', transform: 'translateY(24px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
-    '.switchTrack .knob': {
+    [`.${classes.switchTrack} .knob`]: {
       position: 'absolute', top: '12px', left: '2px', width: '20px', height: '20px',
-      borderRadius: 'var(--radii-full)', background: 'var(--colors-surface-200)',
+      borderRadius: 'full', background: 'surface.200',
     },
     '@media (prefers-reduced-motion: no-preference)': {
-      '.switchTrack .knob': { transition: 'transform 150ms ease' },
+      [`.${classes.switchTrack} .knob`]: { transition: 'transform 150ms ease' },
     },
-    '.switchTrack[aria-checked="true"] .knob': { transform: 'translateX(20px)' },
+    [`.${classes.switchTrack}[aria-checked="true"] .knob`]: { transform: 'translateX(20px)' },
     [forcedColors]: {
-      '.switchTrack .knob': { forcedColorAdjust: 'none', background: 'ButtonText' },
-      '.switchTrack:disabled .knob': { background: 'GrayText' },
-      '.switchTrack[aria-checked="true"] .knob': { background: 'HighlightText' },
-      '.switchTrack[aria-checked="true"]:disabled .knob': { background: 'ButtonFace' },
+      [`.${classes.switchTrack} .knob`]: { forcedColorAdjust: 'none', background: 'ButtonText' },
+      [`.${classes.switchTrack}:disabled .knob`]: { background: 'GrayText' },
+      [`.${classes.switchTrack}[aria-checked="true"] .knob`]: { background: 'HighlightText' },
+      [`.${classes.switchTrack}[aria-checked="true"]:disabled .knob`]: { background: 'ButtonFace' },
     },
   },
 })
+
+const RECIPE_CLASSES = ['btn', 'card', 'fieldCheck', 'fieldInput', 'switchTrack']
+
+/**
+ * The preset for a project that sets Panda's `prefix` option. Pass the same
+ * value here: on Panda 1 a preset cannot read the config it is loaded into.
+ */
+export const createVerdantPreset = ({ prefix } = {}) => {
+  const { colorVar, className } = pandaNames(prefix)
+  return presetWith({
+    classes: Object.fromEntries(RECIPE_CLASSES.map((name) => [name, className(name)])),
+    vars: themeVars(colorVar),
+  })
+}
+
+export const verdantPreset = createVerdantPreset()
 
 export default verdantPreset

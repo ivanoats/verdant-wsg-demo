@@ -65,6 +65,37 @@ requirements. For example, a button must preserve its focus indicator and
 target size even when its colors match. Consumers should pay for only their
 chosen integration.
 
+### Standalone CSS ships without cascade layers
+
+Settled on 2026-12-25, in step 2 of the plan. The standalone file keeps Panda's
+rule order and drops the `@layer` blocks around it. The Panda preset keeps its
+layers.
+
+Any rule outside a layer beats every normal rule inside one. We loaded the
+pilot form, built with a prefix, on a page with two rules many sites have:
+`button { background: transparent; border: 0; }` and `* { padding: 0; }`.
+
+| | In layers | Without layers |
+| --- | --- | --- |
+| Save button fill | Lost | Kept |
+| Cancel button border | Lost | Kept |
+| Padding on both buttons | Lost | Kept |
+| CSS, Brotli | 3,546 bytes | 3,483 bytes |
+
+Without layers a Verdant class outranks a host's element and `*` selectors by
+ordinary specificity. The form passed the same color, contrast, focus, target
+size and forced-colors checks as the Panda reference. That includes explicit
+Light and Dark choices, so the theme overrides needed no rework.
+
+Two limits follow:
+
+- A host selector stronger than one class still wins, such as
+  `button[type=submit]` or `.form button`. Layers would lose to those too.
+- Rules that layers used to rank now compete on specificity. On a link styled
+  as a primary button, the preset's `a:hover` beats the button's text color and
+  makes the label unreadable. Step 3 has to scope the link rules anyway, and
+  must keep them weaker than the button's.
+
 ## Alternatives considered
 
 | Option | Trade-off |

@@ -67,6 +67,76 @@
           "backgroundColor": "rgba(0, 0, 0, 0)"
         }
       }
+    },
+    "prefixed": {
+      "requests": 2,
+      "transferBytes": 4315,
+      "html": {
+        "raw": 3091,
+        "gzip": 1034,
+        "brotli": 769
+      },
+      "css": {
+        "raw": 16853,
+        "gzip": 4057,
+        "brotli": 3546
+      },
+      "targetHeights": {
+        "username": 44,
+        "email": 44,
+        "backup-email": 44,
+        "organization": 44,
+        "updates-choice": 44,
+        "save": 44,
+        "cancel": 44
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "light dark",
+          "color": "rgb(28, 26, 21)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "dark": {
+          "colorScheme": "light dark",
+          "color": "rgb(241, 237, 226)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "unlayered": {
+      "requests": 2,
+      "transferBytes": 4255,
+      "html": {
+        "raw": 3106,
+        "gzip": 1043,
+        "brotli": 772
+      },
+      "css": {
+        "raw": 16763,
+        "gzip": 4013,
+        "brotli": 3483
+      },
+      "targetHeights": {
+        "username": 44,
+        "email": 44,
+        "backup-email": 44,
+        "organization": 44,
+        "updates-choice": 44,
+        "save": 44,
+        "cancel": 44
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "light dark",
+          "color": "rgb(28, 26, 21)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "dark": {
+          "colorScheme": "light dark",
+          "color": "rgb(241, 237, 226)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        }
+      }
     }
   }
 }
