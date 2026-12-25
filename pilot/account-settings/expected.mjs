@@ -15,6 +15,9 @@ export const controls = [
   { id: 'cancel', role: 'button', name: 'Cancel', description: '', tab: true },
 ]
 
+/** Brotli bytes a styled version may cost. `added` is measured against the unstyled page. */
+export const byteLimits = { css: 4096, added: 4608 }
+
 /** What a pointer can hit. The checkbox's target is its whole label. */
 export const minimumTarget = 44
 export const targets = ['username', 'email', 'backup-email', 'organization', 'updates-choice', 'save', 'cancel']

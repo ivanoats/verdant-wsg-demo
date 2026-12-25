@@ -13,7 +13,7 @@ in `ci/budgets.json`.
 | --- | --- |
 | `markup.mjs` | One copy of the HTML, shared by every version |
 | `classes.mjs` | The Panda classes for each part of the form |
-| `expected.mjs` | Roles, names, descriptions, Tab order, focus rings, target sizes and color pairs |
+| `expected.mjs` | Roles, names, descriptions, Tab order, focus rings, target sizes, color pairs and size limits |
 | `baseline.json` | Sizes, requests, control heights, host control colors and tool versions |
 
 ## Reproduce it
@@ -49,8 +49,9 @@ response headers. These are not production figures.
 | Requests | 1 | 2 | 1 |
 | JavaScript | 0 | 0 | 0 |
 
-Proposed limits for the later versions, not agreed yet: 4,096 bytes of
-compressed CSS, and 4,608 bytes added to the whole page.
+Limits for every styled version, agreed on 2026-12-25: 4,096 bytes of
+compressed CSS, and 4,608 bytes added to the whole page. The tests enforce
+both.
 
 ## What the tests check
 

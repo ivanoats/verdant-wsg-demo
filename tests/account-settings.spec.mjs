@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import { highContrastTokens, themeTokens } from '../packages/verdant-design/src/theme.mjs'
 import { highContrastMinimum } from '../packages/verdant-design/src/tokens.mjs'
-import { colorPairs, controls, focusOffsets, focusRing, minimumTarget, targets } from '../pilot/account-settings/expected.mjs'
+import { byteLimits, colorPairs, controls, focusOffsets, focusRing, minimumTarget, targets } from '../pilot/account-settings/expected.mjs'
 import { measure } from '../pilot/account-settings/measure.mjs'
 import { serveFixture } from '../pilot/account-settings/serve.mjs'
 import { contrast } from '../scripts/lib/contrast.mjs'
@@ -193,11 +193,15 @@ for (const version of STYLED) {
   })
 }
 
-test('the recorded baseline still matches a fresh measurement', async ({ browser }) => {
+test('the recorded baseline matches a fresh measurement and stays within the size limits', async ({ browser }) => {
   const fixture = await serveFixture()
   try {
     const { versions } = JSON.parse(readFileSync(new URL('../pilot/account-settings/baseline.json', import.meta.url), 'utf8'))
     expect(await measure(browser, fixture), 'If the change is intended, run npm run pilot:baseline and review the difference').toEqual(versions)
+    for (const version of STYLED) {
+      expect.soft(versions[version].css.brotli, `${version} CSS bytes`).toBeLessThanOrEqual(byteLimits.css)
+      expect.soft(versions[version].transferBytes - versions.unstyled.transferBytes, `${version} bytes added to the page`).toBeLessThanOrEqual(byteLimits.added)
+    }
   } finally {
     fixture.close()
   }
