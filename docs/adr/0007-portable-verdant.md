@@ -45,7 +45,7 @@ independent of any styling engine and private to the repository during trials.
 flowchart TD
     Core["Shared tokens, modes and verified pairs"] --> Panda["Panda preset"]
     Core --> CSS["Generated CSS custom properties"]
-    CSS --> Plain["Standalone styles and native HTML"]
+    Panda --> Plain["Standalone CSS file and native HTML"]
     CSS --> Tailwind["Tailwind theme aliases"]
     Tailwind -.-> Shadcn["Conditional shadcn/ui trial"]
     Panda --> Tests["Rendered fixtures and resource checks"]
@@ -54,10 +54,14 @@ flowchart TD
     Shadcn --> Tests
 ```
 
-Generate values once. Express component states in each target's idioms and
-test the rendered results against the same requirements. For example, a button
-must preserve its focus indicator and target size even when its colors match.
-Consumers should pay for only their chosen integration.
+Generate values once. Build the standalone CSS file from the Panda preset, so
+the two share one definition of each component state. Site owners link the
+finished file and never run Panda. Write separate component styles only if the
+built file cannot pass the pilot's checks, and record why. Tailwind expresses
+the states in its own utilities. Test every rendered result against the same
+requirements. For example, a button must preserve its focus indicator and
+target size even when its colors match. Consumers should pay for only their
+chosen integration.
 
 ## Alternatives considered
 
@@ -65,6 +69,7 @@ Consumers should pay for only their chosen integration.
 | --- | --- |
 | Stay Panda-only | Lowest upkeep. Leaves plain HTML and Tailwind users to translate recipes themselves. |
 | Migrate the demo to Tailwind | Gives Tailwind a complete showcase but creates migration work and still leaves no-build sites out. |
+| Write standalone component CSS by hand | Full control over names and layers. Each fix to a component state must then be repeated in the preset, the CSS and Tailwind. |
 | Ship only design tokens | Simple to distribute. Leaves control states, focus and target sizes to each adopter. |
 | Build a React library or multiple vendor themes now | Adds behavior, release and compatibility commitments before we know which teams will use them. |
 
@@ -76,6 +81,11 @@ Consumers should pay for only their chosen integration.
   maintenance. Limit initial coverage to a card, buttons and a small form.
 - Host resets and overrides can change contrast and spacing. Report results
   for tested combinations and identify unsupported states explicitly.
+- A trial build of the button, card and form recipes, without the reset, was
+  3.3 KB gzipped. It also showed work the preset needs first. Panda's `prefix`
+  option breaks theme overrides and increased contrast, and a card on a
+  light-only page turns dark with the system while keeping the page's dark
+  text. The implementation plan covers both.
 - Standalone CSS can include unused rules. Measure total page cost and the
   incremental cost of adopting Verdant in an existing project.
 

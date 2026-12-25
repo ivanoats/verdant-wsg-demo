@@ -37,26 +37,51 @@ pilot. Stop before publishing packages or promising support for another stack.
 - Preserve the root preset, `/tokens`, `/theme` and `/theme-toggle.js` exports,
   type declarations, generated Panda variable names and stored preferences.
   Keep files needed by the preset inside its published tarball.
+- Make the preset work with Panda's `prefix` option. Its global CSS hard-codes
+  variable names such as `--colors-surface-100` and class names such as
+  `.fieldInput`. With a prefix set, explicit light and dark choices stop
+  working and the increased-contrast borders miss their controls. Derive
+  those names from the prefix, and keep today's names when none is set.
+- Settle how the standalone CSS meets the host's own styles, and record the
+  choice in the ADR before step 3. Start with cascade layers, because the
+  preset's theme overrides depend on layer order. The catch is that a host's
+  unlayered `button {}` or `* { padding: 0 }` rule beats any layered Verdant
+  rule. Try both rules against the fixture. If layers fail, test unlayered
+  classes and rework the theme overrides to match.
 - Extend `tests/theme-contract.test.mjs` and `tests/package-types.test.mjs`.
   Pack the workspace and install the tarball in isolated Panda 1 and Panda 2
   consumers to catch dependencies hidden by workspace hoisting.
 
 **Exit when** both consumers build unchanged, the shared modules load without
 Panda installed and the reference fixture has no unexplained differences.
+Theme overrides and increased contrast must also work with a prefix set, and
+the layer choice must be recorded.
 
 ### 3. Generate standalone CSS
 
+- Build the file from the preset with `panda cssgen`, a prefix and only the
+  recipes the form uses. The [conversion skill](../skills/verdant-design/references/plain-html.md)
+  shows the unprefixed setup. Commit or serve the result, so the host needs
+  no build step. Write component CSS separately only if this file cannot pass
+  the shared checks.
 - Emit deterministic, namespaced custom properties and opt-in component
-  classes. Keep the variables separately importable. Avoid a global reset.
+  classes. Limit the preset's global `body`, link and focus rules to Verdant
+  components, so the host is not restyled and buttons keep their focus ring.
+  Keep the variables separately importable. Avoid a global reset.
   Fail generation on name collisions, unresolved values or missing modes.
 - Follow the system color scheme without JavaScript. Honor an explicit
   `data-theme-override` in either direction, including increased contrast.
   Keep the preference control optional.
+- Support hosts with no dark mode. Document how a light-only site pins
+  Verdant to light without JavaScript, including `color-scheme` for native
+  controls. Give each component that sets a background its own text color,
+  so it never pairs a dark surface with the host's dark text.
 - Provide a copyable HTML example that links the generated file. Test it
   from a static server with JavaScript disabled and no consumer build step.
 
 **Exit when** the CSS fixture passes the shared checks below, the sibling
-control is unchanged and two clean builds produce identical CSS.
+control is unchanged, the form stays readable on a light-only page with the
+system set to dark, and two clean builds produce identical CSS.
 
 ## Phase 2 — Test Tailwind on an existing page
 
@@ -81,8 +106,9 @@ instructions, unsupported states and results from the following checks.
 
 | Check | Passing evidence |
 | --- | --- |
-| Themes | Compare computed styles in light and dark, each with normal and increased contrast. Test system changes and explicit overrides. |
+| Themes | Compare computed styles in light and dark, each with normal and increased contrast. Test system changes and explicit overrides. Repeat on a light-only host page with the system set to dark. |
 | Contrast | Exercise every declared pair in rendered CSS. Require 4.5:1 for text and 3:1 for functional boundaries, rising to 7:1 and 4.5:1 in increased contrast. |
+| Host styles | Add unlayered `button {}` and `* { padding: 0 }` rules to the host page. Record which Verdant styles they override and the documented fix. |
 | Interaction | Run axe and Playwright. Check keyboard order, activation, visible focus, error association, forced colors and 44 px minimum targets for the pilot controls. |
 | Manual review | Record browser and assistive technology used to check labels, errors and checkbox state. Mark untested combinations explicitly. |
 | Cost | Report raw and compressed CSS, JS, cold page transfer and request counts with identical content, assets, compression and cache settings. No added styling runtime. |
