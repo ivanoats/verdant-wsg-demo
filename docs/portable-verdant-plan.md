@@ -1,6 +1,6 @@
 # Verdant portability implementation plan
 
-Proposed on 2026-12-25 for [ADR 0007](adr/0007-portable-verdant.md).
+Accepted on 2026-12-25 with [ADR 0007](adr/0007-portable-verdant.md).
 The [installation guide](INSTALL.md) describes the currently supported package.
 
 ## Pilot question

@@ -4,7 +4,7 @@ Date: 2026-12-25
 
 ## Status
 
-Proposed. Review alongside the [implementation plan](../portable-verdant-plan.md).
+Accepted. See the [implementation plan](../portable-verdant-plan.md).
 
 ## Context
 
@@ -91,6 +91,6 @@ chosen integration.
 - Standalone CSS can include unused rules. Measure total page cost and the
   incremental cost of adopting Verdant in an existing project.
 
-Acceptance would authorize the architecture and pilot scope. Package names,
+Acceptance authorizes the architecture and pilot scope. Package names,
 release automation, public distribution and further integrations remain
 separate decisions after the pilot.
