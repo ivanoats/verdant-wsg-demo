@@ -12,11 +12,20 @@ export default defineConfig({
     browserName: 'chromium',
     headless: true,
   },
-  webServer: {
-    command: 'node scripts/serve-dist.mjs',
-    port: 4173,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'node scripts/serve-dist.mjs',
+      port: 4173,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    // The portability pilot's form, built on its own and kept out of dist/.
+    {
+      command: 'node pilot/account-settings/serve.mjs',
+      port: 4174,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
   reporter: process.env.CI ? [['line'], ['json', { outputFile: 'artifacts/playwright-report.json' }]] : 'list',
 })
