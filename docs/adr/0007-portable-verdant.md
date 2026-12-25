@@ -39,7 +39,9 @@ distribution channel if the pilot succeeds.
 The shared source owns semantic colors, theme modes, type, spacing, radii and
 verified color pairs. Start with the existing token and theme modules. Isolate
 Panda-specific transformations behind the preset. Keep the shared source
-independent of any styling engine and private to the repository during trials.
+independent of any styling engine. The package already exports it publicly as
+`/tokens` and `/theme`, so those exports stay stable. Keep only the new CSS and
+Tailwind outputs private to the repository during trials.
 
 ```mermaid
 flowchart TD

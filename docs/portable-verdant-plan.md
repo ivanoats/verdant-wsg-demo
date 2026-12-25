@@ -52,10 +52,10 @@ pilot. Stop before publishing packages or promising support for another stack.
   Pack the workspace and install the tarball in isolated Panda 1 and Panda 2
   consumers to catch dependencies hidden by workspace hoisting.
 
-**Exit when** both consumers build unchanged, the shared modules load without
-Panda installed and the reference fixture has no unexplained differences.
-Theme overrides and increased contrast must also work with a prefix set, and
-the layer choice must be recorded.
+**Exit when** both consumers build unchanged, the reference fixture has no
+unexplained differences, theme overrides and increased contrast work with a
+prefix set, and the layer choice is recorded. `tokens.mjs` and `theme.mjs`
+already load without Panda installed. Add a test that keeps it that way.
 
 ### 3. Generate standalone CSS
 
@@ -95,9 +95,10 @@ system set to dark, and two clean builds produce identical CSS.
   Verify that a clean install needs no Panda dependency.
 - Measure a Tailwind-only control page and the same page with Verdant.
   Record conflicts with host styles and the changes required to resolve them.
-- Add separate plain CSS and Tailwind paths to the conversion skill with
-  before-and-after checks. Test each on a disposable project. Label preview
-  instructions as experimental until distribution is approved.
+- Draft separate plain CSS and Tailwind paths for the conversion skill with
+  before-and-after checks. Test each on a disposable project. Keep the drafts
+  on a branch until distribution is approved, because the skill installs from
+  this public repository and would point people to files they cannot get.
 
 **Exit when** the comparison includes all three implementations, exact setup
 instructions, unsupported states and results from the following checks.
