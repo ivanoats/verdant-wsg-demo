@@ -5,6 +5,10 @@ the form that the standalone CSS and Tailwind versions will be compared with.
 It is built apart from the site, so none of it reaches `dist/` or the budgets
 in `ci/budgets.json`.
 
+| Unstyled | Panda, light | Panda, dark |
+| --- | --- | --- |
+| ![The form as plain HTML](../../tests/__screenshots__/account-settings-unstyled-light.png) | ![The form in Panda with light colors](../../tests/__screenshots__/account-settings-panda-light.png) | ![The form in Panda with dark colors](../../tests/__screenshots__/account-settings-panda-dark.png) |
+
 | File | What it holds |
 | --- | --- |
 | `markup.mjs` | One copy of the HTML, shared by every version |
