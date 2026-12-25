@@ -6,6 +6,20 @@ It is deliberately small. There is no component library to import, no runtime, a
 
 > **Status: 0.x.** The API may change between minor versions. [Known gaps](#known-gaps) lists what is not settled yet.
 
+## Convert an existing site with an AI coding tool
+
+Install the [`verdant-design` skill](../skills/verdant-design/SKILL.md) separately from the npm preset. Run this command from your site's project directory before changing any styles.
+
+```bash
+npx skills add ivanoats/verdant-wsg-demo --skill verdant-design
+```
+
+Then ask your agent, “Use the `verdant-design` skill to convert this site to Verdant.”
+
+The skill checks whether Verdant fits your site, maps existing styles to tokens and recipes, and compares accessibility and page weight before and after conversion.
+
+The skill supports Panda CSS sites and sites built with plain HTML and CSS. If you use a component library such as Chakra UI, the agent estimates how many files need rewriting and asks before proceeding.
+
 ## Requirements
 
 - Node 20 or newer (Panda 2 needs 22 or newer)
