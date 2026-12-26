@@ -1,5 +1,5 @@
 // The form as Tailwind utilities: one literal class string for each slot in
-// ../account-settings/markup.mjs. `vd-` names come from verdant-theme.css.
+// ../account-settings/markup.mjs. `vd-` names come from the package's tailwind.css.
 // Everything else is Tailwind's own.
 const button = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-vd-md border px-vd-4 py-vd-2 text-vd-body-sm font-semibold tracking-[0.02em] no-underline active:transform-[translateY(1px)] disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[background-color,border-color] motion-safe:duration-[120ms]'
 const ring = 'outline-offset-2 focus-visible:outline-2 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3'

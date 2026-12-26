@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { renderPage } from './markup.mjs'
 import { siteClasses } from '../tailwind/classes.mjs'
 import { buildSite, buildTailwind } from '../tailwind/build.mjs'
-import { standaloneClasses } from '../standalone/generate.mjs'
+import { PACKAGE_CSS, standaloneClasses } from '../standalone/generate.mjs'
 import { unlayer } from './unlayer.mjs'
 
 // Served as committed. tests/standalone-css.test.mjs checks they are current.
@@ -47,7 +47,7 @@ export const build = async () => {
   writePage('prefixed', 'Panda with a prefix', prefixed.classes)
   writePage('unlayered', 'Panda with a prefix and no layers', prefixed.classes)
   copyFileSync(join(STANDALONE, 'example.html'), join(DIST, 'standalone.html'))
-  copyFileSync(join(STANDALONE, 'verdant.css'), join(DIST, 'verdant.css'))
+  copyFileSync(join(PACKAGE_CSS, 'verdant.css'), join(DIST, 'verdant.css'))
   // The Tailwind site, before and after adopting Verdant for the form.
   for (const [name, { html, css }] of Object.entries({ 'tailwind-site': buildSite(), tailwind: buildTailwind() })) {
     writeFileSync(join(DIST, `${name}.html`), html)

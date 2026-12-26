@@ -1,6 +1,6 @@
 # Mapping styles to Verdant
 
-For Verdant 0.3.0. The installed package is the authority: `src/tokens.mjs` and `src/theme.mjs`.
+For the Panda preset in Verdant 0.5.0. The installed package is the authority: `src/tokens.mjs`, and `src/theme-values.mjs` for colors (`src/theme.mjs` before 0.4.0).
 
 ## What Verdant does not define
 

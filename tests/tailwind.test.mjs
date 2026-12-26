@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import postcss from 'postcss'
 import { buildSite, buildTailwind, buildUnused } from '../pilot/tailwind/build.mjs'
-import { TAILWIND, generate } from '../pilot/tailwind/generate.mjs'
+import { PACKAGE_CSS } from '../pilot/standalone/generate.mjs'
+import { generate } from '../pilot/tailwind/generate.mjs'
 
 const classesIn = (html) => new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(([, names]) => names.split(' ')))
 const utilitiesIn = (css) => {
@@ -18,16 +19,16 @@ const utilitiesIn = (css) => {
 }
 
 test('the committed theme and example are current', () => {
-  for (const [name, content] of Object.entries(generate())) {
-    assert.equal(readFileSync(join(TAILWIND, name), 'utf8'), content, `${name} is out of date. Run npm run pilot:tailwind and commit the result`)
+  for (const [path, content] of Object.entries(generate())) {
+    assert.equal(readFileSync(path, 'utf8'), content, `${path} is out of date. Run npm run pilot:tailwind and commit the result`)
   }
 })
 
 test('every theme name points at a variable that exists, and every variable has a name', () => {
   const names = (css, pattern) => [...new Set([...css.matchAll(pattern)].map(([, name]) => name))].sort()
-  const theme = readFileSync(join(TAILWIND, 'verdant-theme.css'), 'utf8')
+  const theme = readFileSync(join(PACKAGE_CSS, 'tailwind.css'), 'utf8')
   const used = names(theme, /var\((--vd-[\w-]+)/g)
-  const declared = names(theme + readFileSync(join(TAILWIND, '../standalone/verdant-variables.css'), 'utf8'), /(--vd-[\w-]+):/g)
+  const declared = names(theme + readFileSync(join(PACKAGE_CSS, 'variables.css'), 'utf8'), /(--vd-[\w-]+):/g)
   assert.deepEqual(used, declared)
 })
 

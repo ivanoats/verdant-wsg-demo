@@ -1,3 +1,2 @@
 @import "tailwindcss";
-@import "./verdant-variables.css";
-@import "./verdant-theme.css";
+@import "@sustainablewebsites/verdant-design/tailwind.css";

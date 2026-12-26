@@ -10,7 +10,8 @@ losing accessible control states or exceeding the site's resource budget?
 Use the same small account settings form throughout. Keep the demo on Panda.
 
 Each numbered step below is a candidate pull request. Steps 1–4 make up the
-pilot. Stop before publishing packages or promising support for another stack.
+pilot. They were built without publishing anything. The [release decision](#pilot-review-and-release-decision)
+came after them.
 
 ## Phase 1 — Establish a baseline and ship a local CSS fixture
 
@@ -168,6 +169,15 @@ cannot establish site-wide accessibility, WSG conformance or carbon savings.
 
 ## Pilot review and release decision
 
+**Decided on 2026-12-26: the adoption test no longer holds up a release.** Outside
+maintainers may take a while to find, so Ivan chose to go ahead without them. The
+CSS file and the Tailwind theme go into the existing npm package as 0.x features.
+[ADR 0007](adr/0007-portable-verdant.md#distribution) has the packaging
+decision. The adoption test, the screen reader review and checks in Safari and
+Firefox stay open, and the [CSS](STANDALONE-CSS.md#tested) and
+[Tailwind](TAILWIND.md#tested) guides say so. What follows is the test as first
+proposed. Use it when a maintainer turns up.
+
 Proposed adoption test — invite one independent maintainer per new path to
 apply the example to an existing page from the instructions alone. Record
 time to first working form, required overrides, blockers and whether they
@@ -190,7 +200,7 @@ restore the previous host styles. Keep pilot fixtures out of the public build.
 
 ## Phase 3 — Conditional shadcn/ui experiment
 
-After a successful Tailwind trial, map [shadcn/ui theme variables](https://ui.shadcn.com/docs/theming)
+After the Tailwind theme is released and someone has used it, map [shadcn/ui theme variables](https://ui.shadcn.com/docs/theming)
 in a disposable project. Test Card, Button, Input, Checkbox and Label.
 Check the host's dark-mode selector, focus rings, error colors and keyboard
 behavior. Document which states require component changes beyond theming.
