@@ -137,6 +137,41 @@
           "backgroundColor": "rgba(0, 0, 0, 0)"
         }
       }
+    },
+    "standalone": {
+      "requests": 2,
+      "transferBytes": 2920,
+      "html": {
+        "raw": 2612,
+        "gzip": 947,
+        "brotli": 693
+      },
+      "css": {
+        "raw": 12704,
+        "gzip": 2586,
+        "brotli": 2227
+      },
+      "targetHeights": {
+        "username": 44,
+        "email": 44,
+        "backup-email": 44,
+        "organization": 44,
+        "updates-choice": 44,
+        "save": 44,
+        "cancel": 44
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "dark": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        }
+      }
     }
   }
 }

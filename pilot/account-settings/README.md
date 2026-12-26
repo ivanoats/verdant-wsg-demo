@@ -66,8 +66,13 @@ Both pass every check the reference does.
 | CSS | 3,532 bytes | 3,546 bytes | 3,483 bytes |
 | Added to the page | 3,684 bytes | 3,722 bytes | 3,662 bytes |
 
-The standalone CSS will have no layers. [ADR 0007](../../docs/adr/0007-portable-verdant.md)
+The standalone CSS has no layers. [ADR 0007](../../docs/adr/0007-portable-verdant.md)
 has the test behind that.
+
+## The standalone CSS
+
+`standalone.html` is the form with the file from [`pilot/standalone`](../standalone/README.md).
+It is 2,227 bytes and adds 2,327 to the page.
 
 ## What the tests check
 
@@ -87,10 +92,10 @@ tried on this form.
   form has no Verdant classes. On a dark system, loading the Panda stylesheet
   changes its `color-scheme` from `normal` to `light dark`, its text from black
   to `rgb(241, 237, 226)` and its background from white to transparent. The
-  light values change too. `baseline.json` has both. The standalone CSS has to
-  match the unstyled values instead.
+  light values change too. `baseline.json` has both. The standalone CSS leaves
+  the control as it was.
 - **The recipes depend on Panda's reset.** With `preflight: false`, the same
   form's fields grow from 44px to 62px tall and stick out past the card's
   padding, and the buttons fall back to Arial. The recipes set neither
-  `box-sizing` nor, on buttons, a font family. The standalone CSS has no reset,
-  so step 3 has to supply both.
+  `box-sizing` nor, on buttons, a font family. The standalone CSS has no reset
+  and sets both itself.
