@@ -9,14 +9,11 @@ import { fileURLToPath } from 'node:url'
 import { TAILWIND, sitePage } from './generate.mjs'
 
 const modules = fileURLToPath(new URL('../../node_modules', import.meta.url))
-const VARIABLES = fileURLToPath(new URL('../standalone/verdant-variables.css', import.meta.url))
 
-/** Puts the example's files in a folder: the page, the entry stylesheet and Verdant's two files. */
+/** Puts the example's files in a folder: the page and the entry stylesheet, which imports the installed package. */
 export const copyExample = (folder) => {
   copyFileSync(join(TAILWIND, 'example.html'), join(folder, 'index.html'))
   copyFileSync(join(TAILWIND, 'app.css'), join(folder, 'app.css'))
-  copyFileSync(join(TAILWIND, 'verdant-theme.css'), join(folder, 'verdant-theme.css'))
-  copyFileSync(VARIABLES, join(folder, 'verdant-variables.css'))
 }
 
 const inProject = (prepare) => {
@@ -37,7 +34,7 @@ export const buildTailwind = (extraCss = '') => inProject((folder) => {
   if (extraCss) writeFileSync(join(folder, 'app.css'), `${readFileSync(join(folder, 'app.css'), 'utf8')}\n${extraCss}`)
 })
 
-/** Verdant imported and nothing using it: what the two files cost by themselves. */
+/** Verdant imported and nothing using it: what the import costs by themselves. */
 export const buildUnused = () => inProject((folder) => {
   copyExample(folder)
   writeFileSync(join(folder, 'index.html'), sitePage())

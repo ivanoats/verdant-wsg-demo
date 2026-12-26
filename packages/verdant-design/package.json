@@ -1,7 +1,7 @@
 {
   "name": "@sustainablewebsites/verdant-design",
   "version": "0.4.0",
-  "description": "Verdant: a green web design system with sustainable defaults, following the W3C Web Sustainability Guidelines (WSG)",
+  "description": "Verdant: a green web design system with sustainable defaults, following the W3C Web Sustainability Guidelines (WSG). Works with PandaCSS, Tailwind or plain CSS",
   "type": "module",
   "license": "ISC",
   "author": "Ivan Storck",
@@ -16,6 +16,8 @@
     "verdant-design",
     "pandacss",
     "panda-preset",
+    "css",
+    "tailwindcss",
     "design-system",
     "sustainability",
     "wsg",
@@ -34,16 +36,28 @@
       "types": "./src/theme.d.ts",
       "default": "./src/theme.mjs"
     },
-    "./theme-toggle.js": "./src/theme-toggle.js"
+    "./theme-toggle.js": "./src/theme-toggle.js",
+    "./verdant.css": "./css/verdant.css",
+    "./variables.css": "./css/variables.css",
+    "./tailwind.css": "./css/tailwind.css"
   },
   "files": [
+    "css",
     "src",
     "README.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./css/*.css",
+    "./src/theme-toggle.js"
+  ],
   "peerDependencies": {
     "@pandacss/dev": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@pandacss/dev": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=20"

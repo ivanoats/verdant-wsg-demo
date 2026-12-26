@@ -4,6 +4,13 @@ Verdant is a [PandaCSS](https://panda-css.com) preset with defaults aligned to s
 
 It ships tokens, recipes, layout primitives and a theme contract — not a component library. You write your own markup.
 
+Not on Panda? The same package has two other ways in, and neither installs or needs Panda:
+
+- **[One CSS file](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/STANDALONE-CSS.md)**, `@sustainablewebsites/verdant-design/verdant.css`: the card, buttons and form controls for any site, about 2.2 KB with Brotli.
+- **[Tailwind 4](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/TAILWIND.md)**, `@sustainablewebsites/verdant-design/tailwind.css`: Verdant's values as utilities such as `bg-vd-accent`.
+
+## Install the Panda preset
+
 ```bash
 npm install -D @sustainablewebsites/verdant-design @pandacss/dev @pandacss/preset-base @pandacss/preset-panda
 ```
@@ -38,7 +45,7 @@ To make an explicit Light/Dark choice work you also need the theme runtime shipp
 
 ## Status
 
-0.x — the API may change between minor versions. See [known gaps](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/INSTALL.md#known-gaps).
+0.x — the API may change between minor versions. The CSS file and Tailwind theme are new, and have been tested in Chromium only, without a screen reader. See [known gaps](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/INSTALL.md#known-gaps).
 
 Live demo and reference implementation: [verdant-design.org](https://verdant-design.org/)
 

@@ -1,6 +1,14 @@
 # Installing Verdant
 
-Verdant is a [PandaCSS](https://panda-css.com) preset. You install one package, add it to your Panda config, and get the token set, component recipes, layout primitives and theme contract that the [demo site](https://verdant-design.org/) is built from.
+There are three ways to use Verdant, all from one npm package:
+
+| Your site | Use |
+| --- | --- |
+| Panda CSS, or a new site that wants the whole system | The preset, on this page |
+| Any other site, with or without a build step, that wants a card, buttons and a form | [One CSS file](STANDALONE-CSS.md) |
+| Tailwind 4 | [The CSS file or Tailwind utilities](TAILWIND.md) |
+
+The rest of this page is about the [PandaCSS](https://panda-css.com) preset. You install one package, add it to your Panda config, and get the token set, component recipes, layout primitives and theme contract that the [demo site](https://verdant-design.org/) is built from.
 
 It is deliberately small. There is no component library to import, no runtime, and no JavaScript shipped to the browser except one optional theme script. You write your own markup and call Panda's `css()`, patterns and recipes.
 
@@ -18,12 +26,12 @@ Then ask your agent, “Use the `verdant-design` skill to convert this site to V
 
 The skill checks whether Verdant fits your site, maps existing styles to tokens and recipes, and compares accessibility and page weight before and after conversion.
 
-The skill supports Panda CSS sites and sites built with plain HTML and CSS. If you use a component library such as Chakra UI, the agent estimates how many files need rewriting and asks before proceeding.
+The skill supports sites built with Panda CSS, plain HTML and CSS, or Tailwind 4. On Tailwind it converts a card, buttons and a form, not the whole site. If you use a component library such as Chakra UI, the agent estimates how many files need rewriting and asks before proceeding.
 
 ## Requirements
 
 - Node 20 or newer (Panda 2 needs 22 or newer)
-- PandaCSS 1 or 2 (declared as a peer dependency). The demo site runs on 1.12; the setup below also generates correctly on 2.8
+- PandaCSS 1 or 2 (an optional peer dependency, so npm does not install it for you). The demo site runs on 1.12; the setup below also generates correctly on 2.8
 - A build step. Panda extracts CSS statically, so it needs to see your source
 
 ## 1. Install
@@ -63,7 +71,7 @@ conditions: { extend: { dark: '.dark &' } },
 
 ### Using a class and variable prefix
 
-If your config sets Panda's `prefix`, give Verdant the same value. This needs a version after 0.3.0.
+If your config sets Panda's `prefix`, give Verdant the same value. This needs version 0.4.0 or later.
 
 ```js
 import { createVerdantPreset } from '@sustainablewebsites/verdant-design'

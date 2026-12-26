@@ -100,6 +100,22 @@ only links with no class inside a card. Button colors repeat their class, so
 they outrank `a:hover`, `button:hover` and `.nav a`. That also lifts the first
 limit for button colors, though not for padding or for fields.
 
+### Distribution
+
+Settled on 2026-12-26. The CSS file, the variables and the Tailwind theme ship in
+`@sustainablewebsites/verdant-design` as `/verdant.css`, `/variables.css` and
+`/tailwind.css`. The outside adoption test in the plan
+is still wanted but does not block the release.
+
+Panda becomes an optional peer dependency. As a required one, npm installed it for
+every site that only wanted the CSS. Panda users already install it by name in
+the install guide. A test installs the packed package in an empty project and
+checks that nothing else comes with it.
+
+We chose this over a separate CSS-only package. That would need its own npm
+publishing setup and a second version number to keep in step, for files built from
+the same source. If the CSS later needs its own release pace, it can still move.
+
 ## Alternatives considered
 
 | Option | Trade-off |
@@ -126,6 +142,6 @@ limit for button colors, though not for padding or for fields.
 - Standalone CSS can include unused rules. Measure total page cost and the
   incremental cost of adopting Verdant in an existing project.
 
-Acceptance authorizes the architecture and pilot scope. Package names,
-release automation, public distribution and further integrations remain
-separate decisions after the pilot.
+Acceptance authorized the architecture and pilot scope. Public distribution was
+decided afterwards, [above](#distribution). Further integrations remain separate
+decisions.

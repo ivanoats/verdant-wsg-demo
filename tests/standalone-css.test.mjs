@@ -7,11 +7,11 @@ import { join } from 'node:path'
 import postcss from 'postcss'
 import { pandaNames } from '../packages/verdant-design/src/panda.mjs'
 import { findCollisions, findProblems } from '../pilot/standalone/check.mjs'
-import { STANDALONE, generate } from '../pilot/standalone/generate.mjs'
+import { PACKAGE_CSS, generate } from '../pilot/standalone/generate.mjs'
 import { scopeAll } from '../pilot/standalone/preset.mjs'
 
 const { colorVar } = pandaNames('vd')
-const committed = (name) => readFileSync(join(STANDALONE, name), 'utf8')
+const committed = (name) => readFileSync(join(PACKAGE_CSS, name), 'utf8')
 const problemsAfter = (change) => {
   const css = committed('verdant.css')
   const changed = change(css)
@@ -22,8 +22,8 @@ const problemsAfter = (change) => {
 test('two clean builds match each other and the committed files', () => {
   const files = generate()
   assert.deepEqual(generate(), files)
-  for (const [name, content] of Object.entries(files)) {
-    assert.equal(committed(name), content, `${name} is out of date. Run npm run pilot:css and commit the result`)
+  for (const [path, content] of Object.entries(files)) {
+    assert.equal(readFileSync(path, 'utf8'), content, `${path} is out of date. Run npm run pilot:css and commit the result`)
   }
 })
 
@@ -33,7 +33,7 @@ test('the variables file holds only variables, the same ones as the full file', 
     postcss.parse(committed(name)).walkDecls(({ prop, value, important, parent }) => { found.push({ prop, value, important, selector: parent.selector }) })
     return found
   }
-  const variables = read('verdant-variables.css')
+  const variables = read('variables.css')
   assert.ok(variables.every(({ prop }) => prop.startsWith('--vd-')))
   assert.deepEqual(variables, read('verdant.css').filter(({ prop }) => prop.startsWith('--')))
 })

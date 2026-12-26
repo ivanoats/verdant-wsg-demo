@@ -6,11 +6,15 @@ The home page promotes the system; `/components` is the public component-gallery
 
 ## Using Verdant in your own project
 
-The design system is published as a PandaCSS preset. See **[`docs/INSTALL.md`](docs/INSTALL.md)** for installation, the token reference, the theme contract, and known gaps.
+The design system is published as one npm package with three ways in:
+
+- **PandaCSS preset**: [`docs/INSTALL.md`](docs/INSTALL.md) has installation, the token reference, the theme contract, and known gaps.
+- **One CSS file** for any site, with or without a build step: [`docs/STANDALONE-CSS.md`](docs/STANDALONE-CSS.md).
+- **Tailwind 4**: [`docs/TAILWIND.md`](docs/TAILWIND.md).
 
 ### Convert an existing site with an AI coding tool
 
-[`skills/verdant-design`](skills/verdant-design/SKILL.md) is an agent skill that checks whether a site suits Verdant, maps its styles to Verdant's tokens and recipes, and measures accessibility and page weight before and after. It covers sites on Panda CSS and plain HTML and CSS.
+[`skills/verdant-design`](skills/verdant-design/SKILL.md) is an agent skill that checks whether a site suits Verdant, maps its styles to Verdant's tokens and recipes, and measures accessibility and page weight before and after. It covers sites on Panda CSS, plain HTML and CSS, and Tailwind 4.
 
 ```bash
 npx skills add ivanoats/verdant-wsg-demo --skill verdant-design
@@ -118,7 +122,7 @@ Tradeoffs:
 - `tests/visual.spec.mjs` screenshots each gallery specimen in light, dark and high contrast and compares it with the baselines in `tests/__screenshots__`. Baselines are rendered on the pinned `ubuntu-24.04` runner, so these tests are skipped locally unless `VISUAL=1`. When a visual change is intended, add the `update-screenshots` label to the PR. `.github/workflows/update-screenshots.yml` then re-renders the baselines and commits them to the branch, where the image diff is reviewed like code.
 - `tests/account-settings.spec.mjs` checks the [portability pilot's reference form](pilot/account-settings/README.md) for names, keyboard use, focus, target sizes, colors and page weight. The form is served on its own port and is not part of the site.
 - `tests/standalone-css.test.mjs` and `tests/standalone-css.spec.mjs` check the [standalone CSS](pilot/standalone/README.md): that it is current, leaves the page around it alone, stays readable beside a site's own styles and needs no JavaScript.
-- `tests/tailwind.test.mjs`, `tests/tailwind.spec.mjs` and `tests/tailwind-consumer.test.mjs` check the form on [a Tailwind site](pilot/tailwind/README.md): that it matches the Panda version, leaves the site alone and builds without Panda.
+- `tests/tailwind.test.mjs`, `tests/tailwind.spec.mjs` and `tests/tailwind-consumer.test.mjs` check the form on [a Tailwind site](pilot/tailwind/README.md): that it matches the Panda version and leaves the site alone. The last one installs the packed package without Panda and needs the npm registry.
 - `tests/package-consumers.test.mjs` packs `@sustainablewebsites/verdant-design`, installs it in separate Panda 1 and Panda 2 projects, and builds each with and without a class prefix. It needs the npm registry.
 
 The run uploads the measurement report, its schema, the offline-cache contract, the audit and, on failure, Playwright's `test-results/` (including expected/actual/diff images) as artifacts. Assistive-technology, cross-device and usability checks stay manual and are tracked in [`VALIDATION.md`](./VALIDATION.md).

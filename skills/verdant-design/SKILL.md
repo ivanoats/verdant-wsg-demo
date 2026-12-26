@@ -1,15 +1,15 @@
 ---
 name: verdant-design
-description: Convert an existing website to the Verdant design system (@sustainablewebsites/verdant-design), a PandaCSS preset with low-weight, accessible defaults. Use this whenever the user wants to move, migrate, restyle or convert a site to Verdant, adopt Verdant tokens or recipes, replace Park UI or another Panda preset with Verdant, or add Verdant to a plain HTML and CSS site, even if they only say "use Verdant here". Checks whether the site is a good fit, maps its styles to Verdant, converts one page at a time, and measures accessibility and page weight before and after.
-version: 0.2.0
+description: Convert an existing website to the Verdant design system (@sustainablewebsites/verdant-design), a PandaCSS preset with low-weight, accessible defaults. Use this whenever the user wants to move, migrate, restyle or convert a site to Verdant, adopt Verdant tokens or recipes, replace Park UI or another Panda preset with Verdant, or add Verdant to a plain HTML and CSS or Tailwind site, even if they only say "use Verdant here". Checks whether the site is a good fit, maps its styles to Verdant, converts one page at a time, and measures accessibility and page weight before and after.
+version: 0.3.0
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
 # Convert a site to Verdant
 
-Verdant is a PandaCSS preset: tokens, a few recipes, three layout patterns and a light, dark and high-contrast theme. It has no components and ships no JavaScript except an optional theme script. A conversion restyles the markup a site already has. It should not change what the site says or does.
+Verdant is a PandaCSS preset: tokens, a few recipes, three layout patterns and a light, dark and high-contrast theme. Its card, buttons and form controls also come as one CSS file and for Tailwind 4. It has no components and ships no JavaScript except an optional theme script. A conversion restyles the markup a site already has. It should not change what the site says or does.
 
-Written against Verdant 0.3.0. Verdant is 0.x, so check the installed version with `npm ls @sustainablewebsites/verdant-design`. If it is newer, read the [install guide](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/INSTALL.md) first, and trust the installed package over this file.
+Written against Verdant 0.5.0. Verdant is 0.x, so check the installed version with `npm ls @sustainablewebsites/verdant-design`. If it is newer, read the [install guide](https://github.com/ivanoats/verdant-wsg-demo/blob/main/docs/INSTALL.md) first, and trust the installed package over this file.
 
 ## 1. Check the fit
 
@@ -19,7 +19,9 @@ Read `package.json`, the Panda config, the global stylesheet, the layout and one
 | --- | --- |
 | Panda CSS, with or without Park UI or another preset | Good fit. Continue. |
 | Plain HTML and CSS | Good fit if the owner accepts a build step for the stylesheet. Give the warnings below and do step 2 as usual, then use [references/plain-html.md](references/plain-html.md) in place of steps 3 and 4. |
-| Tailwind, CSS-in-JS, Bootstrap, or a component library that brings its own styles | Poor fit for now. It means rewriting the styling layer. Say so, give a rough count of the files involved, and stop unless the user still wants it. |
+| Any site that only wants Verdant's card, buttons and form, with no new build step | Good fit. Give the warnings below and do step 2, then use [references/standalone-css.md](references/standalone-css.md) in place of steps 3 to 5. |
+| Tailwind 4 | Good fit for a card, buttons and a form. Do step 2, then use [references/tailwind.md](references/tailwind.md) in place of steps 3 to 5. Moving the whole site to Verdant is still a rewrite. |
+| Tailwind 3, CSS-in-JS, Bootstrap, or a component library that brings its own styles | Poor fit for now. It means rewriting the styling layer. Say so, give a rough count of the files involved, and stop unless the user still wants it. |
 
 Before changing anything, tell the user about the effects they may not expect:
 

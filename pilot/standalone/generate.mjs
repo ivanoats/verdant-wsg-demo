@@ -1,9 +1,9 @@
-// Writes the standalone CSS from the Verdant preset: `npm run pilot:css`. The
-// results are committed, so a site can copy them without building anything.
+// Writes the standalone CSS into the npm package from the Verdant preset, and the
+// example page beside this file: `npm run pilot:css`. The results are committed.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import { pandaNames } from '../../packages/verdant-design/src/panda.mjs'
@@ -14,6 +14,7 @@ import { findCollisions, findProblems } from './check.mjs'
 import { PREFIX, recipes } from './preset.mjs'
 
 export const STANDALONE = fileURLToPath(new URL('.', import.meta.url))
+export const PACKAGE_CSS = fileURLToPath(new URL('../../packages/verdant-design/css/', import.meta.url))
 const panda = fileURLToPath(new URL('../../node_modules/@pandacss/dev/bin.js', import.meta.url))
 const { colorVar } = pandaNames(PREFIX)
 
@@ -69,7 +70,7 @@ const onlyVariables = (root) => {
   return variables
 }
 
-/** The files, by name. Throws rather than return CSS with something missing. */
+/** The files, by path. Throws rather than return CSS with something missing. */
 export const generate = () => {
   const root = postcss.parse(unlayer(runPanda()))
   removeToolRules(root)
@@ -77,15 +78,15 @@ export const generate = () => {
   const problems = [...findCollisions({ tokens: themeTokens, colorVar, classNames }), ...findProblems(root, { prefix: PREFIX, colorVar })]
   if (problems.length) throw new Error(`The standalone CSS has problems:\n- ${problems.join('\n- ')}`)
   return {
-    'verdant.css': `${root}\n`,
-    'verdant-variables.css': `${onlyVariables(root)}\n`,
-    'example.html': renderPage({ title: 'Account settings, standalone CSS', stylesheet: 'verdant.css', classes: standaloneClasses }),
+    [join(PACKAGE_CSS, 'verdant.css')]: `${root}\n`,
+    [join(PACKAGE_CSS, 'variables.css')]: `${onlyVariables(root)}\n`,
+    [join(STANDALONE, 'example.html')]: renderPage({ title: 'Account settings, standalone CSS', stylesheet: 'verdant.css', classes: standaloneClasses }),
   }
 }
 
 if (import.meta.main) {
-  for (const [name, content] of Object.entries(generate())) {
-    writeFileSync(join(STANDALONE, name), content)
-    console.log(`${name}: ${Buffer.byteLength(content)} bytes`)
+  for (const [path, content] of Object.entries(generate())) {
+    writeFileSync(path, content)
+    console.log(`${relative(process.cwd(), path)}: ${Buffer.byteLength(content)} bytes`)
   }
 }
