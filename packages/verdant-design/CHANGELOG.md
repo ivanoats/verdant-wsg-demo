@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.3.0...verdant-design-v0.4.0) (2026-12-26)
+
+
+### Features
+
+* support Panda's prefix option and separate shared values from Panda ([#90](https://github.com/ivanoats/verdant-wsg-demo/issues/90)) ([2f64ab4](https://github.com/ivanoats/verdant-wsg-demo/commit/2f64ab4f3dfd901fead828a3aa6f519a7c9c5676))
+
 ## [0.3.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.2.2...verdant-design-v0.3.0) (2026-12-24)
 
 
