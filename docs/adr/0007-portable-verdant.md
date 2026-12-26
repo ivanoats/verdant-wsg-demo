@@ -92,9 +92,13 @@ Two limits follow:
 - A host selector stronger than one class still wins, such as
   `button[type=submit]` or `.form button`. Layers would lose to those too.
 - Rules that layers used to rank now compete on specificity. On a link styled
-  as a primary button, the preset's `a:hover` beats the button's text color and
-  makes the label unreadable. Step 3 has to scope the link rules anyway, and
-  must keep them weaker than the button's.
+  as a primary button, the preset's `a:hover` beat the button's text color and
+  made the label unreadable. A site's own `a:hover` did the same.
+
+Step 3 settled the second limit on 2026-12-26. Verdant's link rules now reach
+only links with no class inside a card. Button colors repeat their class, so
+they outrank `a:hover`, `button:hover` and `.nav a`. That also lifts the first
+limit for button colors, though not for padding or for fields.
 
 ## Alternatives considered
 

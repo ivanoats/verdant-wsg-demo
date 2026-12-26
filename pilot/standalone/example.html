@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account settings, standalone CSS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="verdant.css">
+<style>main{max-width:40rem;margin:0 auto;padding:1rem}</style>
+</head>
+<body>
+<main>
+<h1>Settings</h1>
+<form class="vd-card vd-form" id="account-settings" aria-labelledby="account-settings-title" novalidate>
+  <h2 class="vd-formTitle" id="account-settings-title">Account settings</h2>
+  <div class="vd-field">
+    <label class="vd-fieldLabel" for="username">Username</label>
+    <input class="vd-fieldInput" id="username" name="username" type="text" autocomplete="username" value="sam-rivera" readonly aria-describedby="username-help">
+    <p class="vd-fieldHelp" id="username-help">Usernames can’t be changed.</p>
+  </div>
+  <div class="vd-field">
+    <label class="vd-fieldLabel" for="email">Email</label>
+    <input class="vd-fieldInput" id="email" name="email" type="email" autocomplete="email" value="sam@example.com" aria-describedby="email-help">
+    <p class="vd-fieldHelp" id="email-help">We send receipts and sign-in links here.</p>
+  </div>
+  <div class="vd-field">
+    <label class="vd-fieldLabel" for="backup-email">Backup email</label>
+    <input class="vd-fieldInput" id="backup-email" name="backup-email" type="email" value="sam.example.com" aria-invalid="true" aria-describedby="backup-email-help backup-email-error">
+    <p class="vd-fieldHelp" id="backup-email-help">Used if you lose access to your main address.</p>
+    <p class="vd-fieldError" id="backup-email-error">Error: enter a full address, such as name@example.com.</p>
+  </div>
+  <div class="vd-field">
+    <label class="vd-fieldLabel" for="organization">Organization</label>
+    <input class="vd-fieldInput" id="organization" name="organization" type="text" value="Example Co-op" disabled aria-describedby="organization-help">
+    <p class="vd-fieldHelp" id="organization-help">Only an administrator can change this.</p>
+  </div>
+  <label class="vd-fieldChoice" id="updates-choice"><input class="vd-fieldCheck" id="updates" name="updates" type="checkbox"><span>Email me about new features</span></label>
+  <div class="vd-actions">
+    <button class="vd-btn vd-btn--variant_primary" id="save" type="submit">Save changes</button>
+    <button class="vd-btn vd-btn--variant_secondary" id="cancel" type="button">Cancel</button>
+  </div>
+</form>
+<p><label for="host-date">Report start date</label> <input id="host-date" type="date" value="2026-01-15"></p>
+</main>
+</body>
+</html>

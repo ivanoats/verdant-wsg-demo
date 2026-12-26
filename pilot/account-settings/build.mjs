@@ -7,6 +7,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { renderPage } from './markup.mjs'
 import { unlayer } from './unlayer.mjs'
 
+// Served as committed. tests/standalone-css.test.mjs checks they are current.
+const STANDALONE = fileURLToPath(new URL('../standalone/', import.meta.url))
+
 const root = fileURLToPath(new URL('.', import.meta.url))
 const panda = fileURLToPath(new URL('../../node_modules/@pandacss/dev/bin.js', import.meta.url))
 export const DIST = join(root, 'dist')
@@ -40,4 +43,6 @@ export const build = async () => {
   writePage('panda', 'Panda', reference.classes)
   writePage('prefixed', 'Panda with a prefix', prefixed.classes)
   writePage('unlayered', 'Panda with a prefix and no layers', prefixed.classes)
+  copyFileSync(join(STANDALONE, 'example.html'), join(DIST, 'standalone.html'))
+  copyFileSync(join(STANDALONE, 'verdant.css'), join(DIST, 'verdant.css'))
 }

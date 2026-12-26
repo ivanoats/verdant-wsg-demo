@@ -101,6 +101,14 @@ read the prefix, so a config that sets one calls `createVerdantPreset({ prefix }
 control is unchanged, the form stays readable on a light-only page with the
 system set to dark, and two clean builds produce identical CSS.
 
+**Result.** The files and instructions are in
+[`pilot/standalone`](../pilot/standalone/README.md). The CSS is 2,227 bytes with
+Brotli and adds 2,327 bytes to the page, against 3,684 for the Panda version.
+Everything comes from the preset, with no component CSS written by hand. The
+sibling control and the page around the form are unchanged. Link buttons keep
+their label on hover, whether the hover rule is Verdant's or the site's. The
+manual review with assistive technology is still open.
+
 ## Phase 2 — Test Tailwind on an existing page
 
 ### 4. Map tokens and compare the three implementations
