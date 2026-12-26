@@ -37,7 +37,7 @@ const isResolved = (part) => /^(var\(|#[\da-f]{3,8}$|0$|-?[\d.]+(px|rem|em|%)$)/
 
 /** Names that would end up as one variable or one class. */
 export const findCollisions = ({ tokens, colorVar, classNames }) => [
-  ...repeated(Object.keys(tokens).map(colorVar)).map((name) => `more than one token is named ${name}`),
+  ...repeated(Object.keys(tokens).map((token) => colorVar(token))).map((name) => `more than one token is named ${name}`),
   ...repeated(classNames).map((name) => `more than one component is named ${name}`),
 ]
 
