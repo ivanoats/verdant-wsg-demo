@@ -245,8 +245,8 @@
       },
       "css": {
         "raw": 18182,
-        "gzip": 4173,
-        "brotli": 3627
+        "gzip": 4443,
+        "brotli": 3808
       },
       "targetHeights": {
         "username": 44,

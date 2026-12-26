@@ -16,6 +16,11 @@ const BASELINE = new URL('baseline.json', import.meta.url)
 
 const sizes = (body) => ({ raw: body.length, gzip: gzipSync(body, { level: 9 }).length, brotli: brotli(body).length })
 
+// Each stylesheet is its own response, so each is compressed on its own.
+const totalSizes = (bodies) => bodies.map(sizes).reduce((total, size) => ({
+  raw: total.raw + size.raw, gzip: total.gzip + size.gzip, brotli: total.brotli + size.brotli,
+}), { raw: 0, gzip: 0, brotli: 0 })
+
 // The host's own date input: what loading Verdant does to a control outside
 // the form. Colors are resolved, so they can be compared between versions.
 const readHostControl = (page) => page.locator('#host-date').evaluate((element) => {
@@ -48,7 +53,7 @@ const measureVersion = async (browser, { origin, files }, version) => {
     requests: requests.length,
     transferBytes: requests.reduce((total, path) => total + files.get(path).compressed.length, 0),
     html: sizes(files.get(`/${version}.html`).body),
-    css: css.length ? sizes(Buffer.concat(css)) : { raw: 0, gzip: 0, brotli: 0 },
+    css: totalSizes(css),
     // Without Verdant the heights depend on the machine's fonts, so only the
     // styled controls are worth recording.
     ...(!HOSTS.has(version) && { targetHeights }),

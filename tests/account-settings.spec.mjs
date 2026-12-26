@@ -232,6 +232,12 @@ test('the recorded baseline matches a fresh measurement and stays within the siz
   try {
     const { versions } = JSON.parse(readFileSync(new URL('../pilot/account-settings/baseline.json', import.meta.url), 'utf8'))
     expect(await measure(browser, fixture), 'If the change is intended, run npm run pilot:baseline and review the difference').toEqual(versions)
+    // Two stylesheets are two responses, each compressed on its own.
+    expect(versions['tailwind-linked'].css.brotli).toBe(versions['tailwind-site'].css.brotli + versions.standalone.css.brotli)
+    expect(versions['tailwind-linked'].css.gzip).toBe(versions['tailwind-site'].css.gzip + versions.standalone.css.gzip)
+    for (const [version, { html, css, transferBytes }] of Object.entries(versions)) {
+      expect.soft(html.brotli + css.brotli, `${version} files add up to the page`).toBe(transferBytes)
+    }
     for (const version of STYLED) {
       expect.soft(versions[version].css.brotli, `${version} CSS bytes`).toBeLessThanOrEqual(byteLimits.css)
       expect.soft(versions[version].transferBytes - versions[hostOf(version)].transferBytes, `${version} bytes added to the page`).toBeLessThanOrEqual(byteLimits.added)
