@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.4.0...verdant-design-v0.5.0) (2026-12-26)
+
+
+### Features
+
+* ship standalone CSS and a Tailwind theme in the package ([#94](https://github.com/ivanoats/verdant-wsg-demo/issues/94)) ([7aad259](https://github.com/ivanoats/verdant-wsg-demo/commit/7aad2591046ffef17ad3c4829df2ca3a97974eff))
+
 ## [0.4.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.3.0...verdant-design-v0.4.0) (2026-12-26)
 
 
