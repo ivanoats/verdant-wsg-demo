@@ -1,6 +1,7 @@
 node_modules/
 dist/
 styled-system/
+pilot/account-settings/prefixed/
 .DS_Store
 .tmp/
 artifacts/

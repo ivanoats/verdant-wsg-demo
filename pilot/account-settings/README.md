@@ -13,6 +13,8 @@ in `ci/budgets.json`.
 | --- | --- |
 | `markup.mjs` | One copy of the HTML, shared by every version |
 | `classes.mjs` | The Panda classes for each part of the form |
+| `panda.prefixed.config.mjs` | The same build with Panda's `prefix` option |
+| `unlayer.mjs` | Takes CSS out of its cascade layers |
 | `expected.mjs` | Roles, names, descriptions, Tab order, focus rings, target sizes, color pairs and size limits |
 | `baseline.json` | Sizes, requests, control heights, host control colors and tool versions |
 
@@ -52,6 +54,20 @@ response headers. These are not production figures.
 Limits for every styled version, agreed on 2026-12-25: 4,096 bytes of
 compressed CSS, and 4,608 bytes added to the whole page. The tests enforce
 both.
+
+## Two trials for the standalone CSS
+
+Step 2 added two more pages with the same form. `prefixed.html` uses Panda's
+`prefix` option. `unlayered.html` is that build with its cascade layers removed.
+Both pass every check the reference does.
+
+| | Panda | Prefixed | Prefixed, no layers |
+| --- | --- | --- | --- |
+| CSS | 3,532 bytes | 3,546 bytes | 3,483 bytes |
+| Added to the page | 3,684 bytes | 3,722 bytes | 3,662 bytes |
+
+The standalone CSS will have no layers. [ADR 0007](../../docs/adr/0007-portable-verdant.md)
+has the test behind that.
 
 ## What the tests check
 

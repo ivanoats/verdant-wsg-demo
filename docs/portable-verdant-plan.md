@@ -63,6 +63,11 @@ unexplained differences, theme overrides and increased contrast work with a
 prefix set, and the layer choice is recorded. `tokens.mjs` and `theme.mjs`
 already load without Panda installed. Add a test that keeps it that way.
 
+**Result.** The values are in `theme-values.mjs` and `tokens.mjs`, and Panda's
+nesting and naming in `panda.mjs`. Panda 1 gives a preset no way to
+read the prefix, so a config that sets one calls `createVerdantPreset({ prefix })`.
+`npm run test:consumers` installs the packed package on Panda 1 and 2.
+
 ### 3. Generate standalone CSS
 
 - Build the file from the preset with `panda cssgen`, a prefix and only the
@@ -70,6 +75,10 @@ already load without Panda installed. Add a test that keeps it that way.
   shows the unprefixed setup. Commit or serve the result, so the host needs
   no build step. Write component CSS separately only if this file cannot pass
   the shared checks.
+- Ship it without cascade layers, as [ADR 0007](adr/0007-portable-verdant.md)
+  records. `pilot/account-settings/unlayer.mjs` removes them. Scope the link
+  rules so they stay weaker than the button recipe, or a primary link button
+  loses its label on hover. Test that case.
 - Emit deterministic, namespaced custom properties and opt-in component
   classes. Limit the preset's global `body`, link and focus rules to Verdant
   components, so the host is not restyled and buttons keep their focus ring.

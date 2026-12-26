@@ -29,7 +29,7 @@ Sources are cited by file and named section rather than line numbers, so they st
 - **R10** `scripts/fingerprint.mjs` and `public/offline-cache.json` — hashed asset names and the published offline-cache contract
 - **R11** Repository tree review on 2026-12-23 at commit `c71c401`: `LICENSE` files, Git tags and GitHub releases are present; `CONTRIBUTING.md`, `SECURITY.md`, issue and PR templates, and a Dependabot config are not
 - **R12** `public/sitemap.xml`, `public/_redirects` and the canonical `<link>` emitted by `scripts/shell.mjs` — the published origin, `https://verdant-design.org`
-- **R13** `packages/verdant-design/src/theme.mjs` and `packages/verdant-design/src/tokens.mjs` — the token source; `scripts/lib/pairings.mjs` — the build-time contrast checks for every verified pairing
+- **R13** `packages/verdant-design/src/theme-values.mjs` and `packages/verdant-design/src/tokens.mjs` — the token source; `scripts/lib/pairings.mjs` — the build-time contrast checks for every verified pairing
 - **R14** `.github/workflows/ci.yml`, `ci/budgets.json`, `scripts/check-budgets.mjs` and `tests/` — what CI builds, limits and tests
 - **R15** `VALIDATION.md` — manual, device and assistive-technology checks and their status
 - **R16** Merged pull requests, Git tags and releases on GitHub

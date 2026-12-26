@@ -1,5 +1,7 @@
 // The portability pilot's account settings form (docs/portable-verdant-plan.md).
-// Panda is the reference. A later version joins by adding its name to STYLED.
+// Panda is the reference. The next two are the same form with Panda's prefix
+// option, inside and outside cascade layers. A later version joins by adding its
+// name to STYLED.
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
@@ -11,7 +13,7 @@ import { serveFixture } from '../pilot/account-settings/serve.mjs'
 import { contrast } from '../scripts/lib/contrast.mjs'
 
 const ORIGIN = 'http://127.0.0.1:4174'
-const STYLED = ['panda']
+const STYLED = ['panda', 'prefixed', 'unlayered']
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const MINIMUM = { text: 4.5, functional: 3 }
 
@@ -191,6 +193,34 @@ for (const version of STYLED) {
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid')
   })
+}
+
+// Two rules a host page may well have, outside any layer. The standalone CSS
+// drops its layers because of the first result here (ADR 0007).
+const HOST_RULES = 'button { background: transparent; border: 0; } * { padding: 0; }'
+const readBoxes = (page) => page.evaluate(() => Object.fromEntries(['account-settings', 'email', 'updates-choice', 'save', 'cancel'].map((id) => {
+  const { backgroundColor, borderTopWidth, borderTopStyle, borderTopColor, paddingTop, paddingLeft } = getComputedStyle(document.getElementById(id))
+  return [id, { backgroundColor, borderTopWidth, borderTopStyle, borderTopColor, paddingTop, paddingLeft }]
+})))
+
+test('host button and padding rules override Verdant inside cascade layers', async ({ page }) => {
+  await open(page, 'prefixed')
+  await page.addStyleTag({ content: HOST_RULES })
+  const { save, cancel } = await readBoxes(page)
+  expect(save).toMatchObject({ backgroundColor: 'rgba(0, 0, 0, 0)', paddingLeft: '0px' })
+  expect(cancel).toMatchObject({ borderTopWidth: '0px', paddingLeft: '0px' })
+})
+
+for (const system of ['light', 'dark']) {
+  for (const level of ['no-preference', 'more']) {
+    test(`host button and padding rules leave Verdant alone outside layers in ${system} with contrast ${level}`, async ({ page }) => {
+      await open(page, 'unlayered', { system, contrast: level })
+      const before = await readBoxes(page)
+      expect(before.save.paddingLeft).toBe('16px')
+      await page.addStyleTag({ content: HOST_RULES })
+      expect(await readBoxes(page)).toEqual(before)
+    })
+  }
 }
 
 test('the recorded baseline matches a fresh measurement and stays within the size limits', async ({ browser }) => {
