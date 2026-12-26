@@ -4,6 +4,7 @@
     "chromium": "159.0.8154.112",
     "@pandacss/dev": "1.12.3",
     "@playwright/test": "1.63.0",
+    "tailwindcss": "4.3.5",
     "@sustainablewebsites/verdant-design": "0.3.0"
   },
   "versions": {
@@ -170,6 +171,102 @@
           "colorScheme": "normal",
           "color": "rgb(0, 0, 0)",
           "backgroundColor": "rgb(255, 255, 255)"
+        }
+      }
+    },
+    "tailwind-site": {
+      "requests": 2,
+      "transferBytes": 2253,
+      "html": {
+        "raw": 2218,
+        "gzip": 925,
+        "brotli": 672
+      },
+      "css": {
+        "raw": 5478,
+        "gzip": 1857,
+        "brotli": 1581
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "dark": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "tailwind": {
+      "requests": 2,
+      "transferBytes": 5121,
+      "html": {
+        "raw": 7617,
+        "gzip": 1728,
+        "brotli": 1345
+      },
+      "css": {
+        "raw": 18132,
+        "gzip": 4372,
+        "brotli": 3776
+      },
+      "targetHeights": {
+        "username": 44,
+        "email": 44,
+        "backup-email": 44,
+        "organization": 44,
+        "updates-choice": 44,
+        "save": 44,
+        "cancel": 44
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "dark": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "tailwind-linked": {
+      "requests": 3,
+      "transferBytes": 4570,
+      "html": {
+        "raw": 2824,
+        "gzip": 1034,
+        "brotli": 762
+      },
+      "css": {
+        "raw": 18182,
+        "gzip": 4443,
+        "brotli": 3808
+      },
+      "targetHeights": {
+        "username": 44,
+        "email": 44,
+        "backup-email": 44,
+        "organization": 44,
+        "updates-choice": 44,
+        "save": 44,
+        "cancel": 44
+      },
+      "hostControl": {
+        "light": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "dark": {
+          "colorScheme": "normal",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
         }
       }
     }

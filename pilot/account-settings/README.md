@@ -53,7 +53,7 @@ response headers. These are not production figures.
 
 Limits for every styled version, agreed on 2026-12-25: 4,096 bytes of
 compressed CSS, and 4,608 bytes added to the whole page. The tests enforce
-both.
+both. On a Tailwind page the CSS limit includes Tailwind's own CSS.
 
 ## Two trials for the standalone CSS
 
@@ -73,6 +73,14 @@ has the test behind that.
 
 `standalone.html` is the form with the file from [`pilot/standalone`](../standalone/README.md).
 It is 2,227 bytes and adds 2,327 to the page.
+
+## On a Tailwind site
+
+Three more pages are the form on a site that uses Tailwind.
+`tailwind-site.html` is that site without Verdant, `tailwind.html` has the form
+in utilities, and `tailwind-linked.html` links the standalone CSS. The last two
+are measured against the first. [`pilot/tailwind`](../tailwind/README.md) has
+the comparison.
 
 ## What the tests check
 

@@ -15,7 +15,7 @@ export const controls = [
   { id: 'cancel', role: 'button', name: 'Cancel', description: '', tab: true },
 ]
 
-/** Brotli bytes a styled version may cost. `added` is measured against the unstyled page. */
+/** Brotli bytes a styled version may cost. `added` is measured against the same page without Verdant. */
 export const byteLimits = { css: 4096, added: 4608 }
 
 /** What a pointer can hit. The checkbox's target is its whole label. */
