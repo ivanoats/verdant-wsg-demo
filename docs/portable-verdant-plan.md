@@ -136,9 +136,9 @@ Brotli, each against the same page before Verdant:
 
 | | Panda | Standalone CSS | Tailwind utilities | Standalone CSS on the Tailwind site |
 | --- | --- | --- | --- | --- |
-| CSS added | 3,532 | 2,227 | 2,216 | 2,227 |
+| CSS added | 3,532 | 2,227 | 2,195 | 2,227 |
 | HTML added | 152 | 100 | 673 | 90 |
-| Whole page | 3,684 | 2,327 | 2,889 | 2,317 |
+| Whole page | 3,684 | 2,327 | 2,868 | 2,317 |
 
 On a Tailwind site, linking the standalone CSS costs less, covers more states
 and survives the site's unlayered rules, which break the utilities until they

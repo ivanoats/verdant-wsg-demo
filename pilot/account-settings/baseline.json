@@ -202,16 +202,16 @@
     },
     "tailwind": {
       "requests": 2,
-      "transferBytes": 5142,
+      "transferBytes": 5121,
       "html": {
         "raw": 7617,
         "gzip": 1728,
         "brotli": 1345
       },
       "css": {
-        "raw": 18139,
-        "gzip": 4363,
-        "brotli": 3797
+        "raw": 18132,
+        "gzip": 4372,
+        "brotli": 3776
       },
       "targetHeights": {
         "username": 44,

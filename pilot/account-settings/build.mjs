@@ -49,7 +49,7 @@ export const build = async () => {
   copyFileSync(join(STANDALONE, 'example.html'), join(DIST, 'standalone.html'))
   copyFileSync(join(STANDALONE, 'verdant.css'), join(DIST, 'verdant.css'))
   // The Tailwind site, before and after adopting Verdant for the form.
-  for (const [name, { html, css }] of [['tailwind-site', buildSite()], ['tailwind', buildTailwind()]]) {
+  for (const [name, { html, css }] of Object.entries({ 'tailwind-site': buildSite(), tailwind: buildTailwind() })) {
     writeFileSync(join(DIST, `${name}.html`), html)
     writeFileSync(join(DIST, `${name}.css`), css)
   }

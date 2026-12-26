@@ -10,7 +10,7 @@ import { siteClasses, tailwindClasses } from './classes.mjs'
 
 export const TAILWIND = fileURLToPath(new URL('.', import.meta.url))
 
-const dashCase = (name) => name.replace(/\./g, '-').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+const dashCase = (name) => name.replaceAll('.', '-').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 // Tailwind's name for a group of theme variables, then the one in
 // verdant-variables.css.
 const alias = (namespace, group, tokens, suffix = '') => Object.keys(tokens).map((token) => (
@@ -32,10 +32,10 @@ ${[
 
 /* Native parts of controls, such as a date picker's icon, follow the same
    light or dark choice as the colors. */
+html[${themeOverrideAttr}="light"] { --vd-scheme: light; }
+html[${themeOverrideAttr}="dark"] { --vd-scheme: dark; }
 @utility scheme-vd {
-  color-scheme: light dark;
-  html[${themeOverrideAttr}="light"] & { color-scheme: light; }
-  html[${themeOverrideAttr}="dark"] & { color-scheme: dark; }
+  color-scheme: var(--vd-scheme, light dark);
 }
 `
 

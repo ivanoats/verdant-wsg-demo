@@ -9,7 +9,7 @@ export const CONTRASTS = ['no-preference', 'more']
 export const open = async (page, version, { system = 'light', level = 'no-preference', chosen } = {}) => {
   await page.emulateMedia({ colorScheme: system, contrast: level, reducedMotion: 'reduce' })
   await page.goto(`${ORIGIN}/${version}.html`)
-  if (chosen) await page.evaluate((theme) => document.documentElement.setAttribute('data-theme-override', theme), chosen)
+  if (chosen) await page.evaluate((theme) => { document.documentElement.dataset.themeOverride = theme }, chosen)
 }
 
 // Every computed style except Verdant's own variables, which do nothing until

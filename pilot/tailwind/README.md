@@ -20,9 +20,9 @@ use its `vd-` classes. Both ways look the same and pass the same tests.
 
 | Added to the Tailwind page, Brotli | Utilities | Standalone CSS, linked |
 | --- | --- | --- |
-| CSS | 2,216 bytes | 2,227 bytes |
+| CSS | 2,195 bytes | 2,227 bytes |
 | HTML | 673 bytes | 90 bytes |
-| Whole page | 2,889 bytes | 2,317 bytes |
+| Whole page | 2,868 bytes | 2,317 bytes |
 | Requests | 0 | 1 |
 | Site rules outside a layer, such as `button {}` | Win, and break the buttons | Lose |
 | States to keep in step with Verdant | Yours, copied into your markup | Verdant's, in the file |

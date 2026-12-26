@@ -8,7 +8,7 @@ import { targets } from './expected.mjs'
 import { brotli, serveFixture } from './serve.mjs'
 
 const VERSIONS = ['unstyled', 'panda', 'prefixed', 'unlayered', 'standalone', 'tailwind-site', 'tailwind', 'tailwind-linked']
-const HOSTS = ['unstyled', 'tailwind-site']
+const HOSTS = new Set(['unstyled', 'tailwind-site'])
 /** The page a version is measured against: the same one before Verdant. */
 export const hostOf = (version) => (version.startsWith('tailwind') ? 'tailwind-site' : 'unstyled')
 const VIEWPORT = { width: 1024, height: 900 }
@@ -51,7 +51,7 @@ const measureVersion = async (browser, { origin, files }, version) => {
     css: css.length ? sizes(Buffer.concat(css)) : { raw: 0, gzip: 0, brotli: 0 },
     // Without Verdant the heights depend on the machine's fonts, so only the
     // styled controls are worth recording.
-    ...(!HOSTS.includes(version) && { targetHeights }),
+    ...(!HOSTS.has(version) && { targetHeights }),
     hostControl: { light: light.hostControl, dark: dark.hostControl },
   }
 }

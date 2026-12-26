@@ -25,8 +25,9 @@ test('the committed theme and example are current', () => {
 
 test('every theme name points at a variable that exists, and every variable has a name', () => {
   const names = (css, pattern) => [...new Set([...css.matchAll(pattern)].map(([, name]) => name))].sort()
-  const used = names(readFileSync(join(TAILWIND, 'verdant-theme.css'), 'utf8'), /var\((--vd-[\w-]+)\)/g)
-  const declared = names(readFileSync(join(TAILWIND, '../standalone/verdant-variables.css'), 'utf8'), /(--vd-[\w-]+):/g)
+  const theme = readFileSync(join(TAILWIND, 'verdant-theme.css'), 'utf8')
+  const used = names(theme, /var\((--vd-[\w-]+)/g)
+  const declared = names(theme + readFileSync(join(TAILWIND, '../standalone/verdant-variables.css'), 'utf8'), /(--vd-[\w-]+):/g)
   assert.deepEqual(used, declared)
 })
 
