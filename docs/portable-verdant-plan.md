@@ -129,6 +129,24 @@ manual review with assistive technology is still open.
 **Exit when** the comparison includes all three implementations, exact setup
 instructions, unsupported states and results from the following checks.
 
+**Result.** The files, instructions and comparison are in
+[`pilot/tailwind`](../pilot/tailwind/README.md). The form in utilities passes
+the shared checks and matches the Panda version's computed styles. Bytes with
+Brotli, each against the same page before Verdant:
+
+| | Panda | Standalone CSS | Tailwind utilities | Standalone CSS on the Tailwind site |
+| --- | --- | --- | --- | --- |
+| CSS added | 3,532 | 2,227 | 2,216 | 2,227 |
+| HTML added | 152 | 100 | 673 | 90 |
+| Whole page | 3,684 | 2,327 | 2,889 | 2,317 |
+
+On a Tailwind site, linking the standalone CSS costs less, covers more states
+and survives the site's unlayered rules, which break the utilities until they
+move into `@layer base`. The utilities suit sites that want to change the design
+in their markup. Offer both in the adoption test. The conversion skill drafts
+are kept out of this repository's main branch until a release is approved. The
+manual review with assistive technology is still open.
+
 ## Shared checks and evidence
 
 | Check | Passing evidence |

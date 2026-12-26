@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account settings, Tailwind</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tailwind.css">
+<style>main{max-width:40rem;margin:0 auto;padding:1rem}</style>
+</head>
+<body>
+<main>
+<h1 class="mb-6 text-3xl font-bold text-slate-900">Settings</h1>
+<form class="scheme-vd flex max-w-[480px] flex-col gap-vd-4 rounded-vd-md border border-vd-border bg-vd-surface-200 p-vd-4 font-vd-sans text-vd-body wrap-break-word text-vd-ink contrast-more:border-2" id="account-settings" aria-labelledby="account-settings-title" novalidate>
+  <h2 class="text-vd-display-sm font-semibold text-balance" id="account-settings-title">Account settings</h2>
+  <div class="flex flex-col gap-vd-1">
+    <label class="text-vd-label font-semibold" for="username">Username</label>
+    <input class="min-h-[44px] w-full rounded-vd-sm border border-vd-border-control bg-vd-surface-200 px-vd-3 py-vd-2 text-vd-body text-vd-ink placeholder:text-vd-ink-placeholder contrast-more:border-2 focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 [&[readonly]]:bg-vd-surface-100 [&[readonly]]:text-vd-ink-muted aria-invalid:border-2 aria-invalid:border-vd-critical aria-invalid:focus-visible:border-transparent contrast-more:aria-invalid:border-3 disabled:cursor-not-allowed disabled:opacity-55 forced-colors:disabled:opacity-100" id="username" name="username" type="text" autocomplete="username" value="sam-rivera" readonly aria-describedby="username-help">
+    <p class="text-vd-body-sm text-vd-ink-muted" id="username-help">Usernames can’t be changed.</p>
+  </div>
+  <div class="flex flex-col gap-vd-1">
+    <label class="text-vd-label font-semibold" for="email">Email</label>
+    <input class="min-h-[44px] w-full rounded-vd-sm border border-vd-border-control bg-vd-surface-200 px-vd-3 py-vd-2 text-vd-body text-vd-ink placeholder:text-vd-ink-placeholder contrast-more:border-2 focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 [&[readonly]]:bg-vd-surface-100 [&[readonly]]:text-vd-ink-muted aria-invalid:border-2 aria-invalid:border-vd-critical aria-invalid:focus-visible:border-transparent contrast-more:aria-invalid:border-3 disabled:cursor-not-allowed disabled:opacity-55 forced-colors:disabled:opacity-100" id="email" name="email" type="email" autocomplete="email" value="sam@example.com" aria-describedby="email-help">
+    <p class="text-vd-body-sm text-vd-ink-muted" id="email-help">We send receipts and sign-in links here.</p>
+  </div>
+  <div class="flex flex-col gap-vd-1">
+    <label class="text-vd-label font-semibold" for="backup-email">Backup email</label>
+    <input class="min-h-[44px] w-full rounded-vd-sm border border-vd-border-control bg-vd-surface-200 px-vd-3 py-vd-2 text-vd-body text-vd-ink placeholder:text-vd-ink-placeholder contrast-more:border-2 focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 [&[readonly]]:bg-vd-surface-100 [&[readonly]]:text-vd-ink-muted aria-invalid:border-2 aria-invalid:border-vd-critical aria-invalid:focus-visible:border-transparent contrast-more:aria-invalid:border-3 disabled:cursor-not-allowed disabled:opacity-55 forced-colors:disabled:opacity-100" id="backup-email" name="backup-email" type="email" value="sam.example.com" aria-invalid="true" aria-describedby="backup-email-help backup-email-error">
+    <p class="text-vd-body-sm text-vd-ink-muted" id="backup-email-help">Used if you lose access to your main address.</p>
+    <p class="text-vd-body-sm text-vd-critical" id="backup-email-error">Error: enter a full address, such as name@example.com.</p>
+  </div>
+  <div class="flex flex-col gap-vd-1">
+    <label class="text-vd-label font-semibold" for="organization">Organization</label>
+    <input class="min-h-[44px] w-full rounded-vd-sm border border-vd-border-control bg-vd-surface-200 px-vd-3 py-vd-2 text-vd-body text-vd-ink placeholder:text-vd-ink-placeholder contrast-more:border-2 focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 [&[readonly]]:bg-vd-surface-100 [&[readonly]]:text-vd-ink-muted aria-invalid:border-2 aria-invalid:border-vd-critical aria-invalid:focus-visible:border-transparent contrast-more:aria-invalid:border-3 disabled:cursor-not-allowed disabled:opacity-55 forced-colors:disabled:opacity-100" id="organization" name="organization" type="text" value="Example Co-op" disabled aria-describedby="organization-help">
+    <p class="text-vd-body-sm text-vd-ink-muted" id="organization-help">Only an administrator can change this.</p>
+  </div>
+  <label class="flex min-h-[44px] cursor-pointer items-start gap-vd-2 py-[10px] text-vd-body has-disabled:cursor-not-allowed has-disabled:text-vd-ink-muted" id="updates-choice"><input class="mt-[2px] inline-grid size-[1.25rem] flex-none cursor-pointer appearance-none place-content-center rounded-vd-sm border border-vd-border-control bg-vd-surface-200 [print-color-adjust:exact] contrast-more:border-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 checked:border-vd-accent checked:bg-vd-accent checked:before:size-[0.75rem] checked:before:bg-vd-accent-ink checked:before:[clip-path:polygon(14%_44%,0_60%,40%_95%,100%_20%,84%_6%,38%_65%)] forced-colors:checked:before:bg-[FieldText] forced-colors:checked:before:forced-color-adjust-none disabled:cursor-not-allowed disabled:opacity-55 forced-colors:disabled:border-[GrayText] forced-colors:disabled:opacity-100 forced-colors:disabled:before:bg-[GrayText]" id="updates" name="updates" type="checkbox"><span>Email me about new features</span></label>
+  <div class="flex flex-wrap gap-vd-3">
+    <button class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-vd-md border px-vd-4 py-vd-2 text-vd-body-sm font-semibold tracking-[0.02em] no-underline active:transform-[translateY(1px)] disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[background-color,border-color] motion-safe:duration-[120ms] outline-offset-2 focus-visible:outline-2 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 border-transparent bg-vd-accent text-vd-accent-ink hover:bg-vd-accent-strong" id="save" type="submit">Save changes</button>
+    <button class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-vd-md border px-vd-4 py-vd-2 text-vd-body-sm font-semibold tracking-[0.02em] no-underline active:transform-[translateY(1px)] disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[background-color,border-color] motion-safe:duration-[120ms] outline-offset-2 focus-visible:outline-2 focus-visible:outline-vd-focus-ring contrast-more:focus-visible:outline-3 border-vd-border-control bg-vd-surface-200 text-vd-ink hover:border-vd-accent hover:text-vd-accent contrast-more:border-2" id="cancel" type="button">Cancel</button>
+  </div>
+</form>
+<p class="mt-6"><label class="font-medium text-slate-700" for="host-date">Report start date</label> <input class="rounded border border-slate-300 px-3 py-2" id="host-date" type="date" value="2026-01-15"></p>
+</main>
+</body>
+</html>

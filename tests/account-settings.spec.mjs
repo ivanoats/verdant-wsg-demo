@@ -1,20 +1,21 @@
 // The portability pilot's account settings form (docs/portable-verdant-plan.md).
 // Panda is the reference. The next two are the same form with Panda's prefix
-// option, inside and outside cascade layers, and then the standalone CSS, which
-// tests/standalone-css.spec.mjs covers further. A later version joins by adding
-// its name to STYLED.
+// option, inside and outside cascade layers, then the standalone CSS, which
+// tests/standalone-css.spec.mjs covers further. On a site that uses
+// Tailwind there are two: utilities, and the standalone CSS linked next to them
+// (tests/tailwind.spec.mjs). A later version joins by adding its name to STYLED.
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import { highContrastTokens, themeTokens } from '../packages/verdant-design/src/theme.mjs'
 import { highContrastMinimum } from '../packages/verdant-design/src/tokens.mjs'
 import { byteLimits, colorPairs, controls, focusOffsets, focusRing, minimumTarget, targets } from '../pilot/account-settings/expected.mjs'
-import { measure } from '../pilot/account-settings/measure.mjs'
+import { hostOf, measure } from '../pilot/account-settings/measure.mjs'
 import { serveFixture } from '../pilot/account-settings/serve.mjs'
 import { contrast } from '../scripts/lib/contrast.mjs'
 
 const ORIGIN = 'http://127.0.0.1:4174'
-const STYLED = ['panda', 'prefixed', 'unlayered', 'standalone']
+const STYLED = ['panda', 'prefixed', 'unlayered', 'standalone', 'tailwind', 'tailwind-linked']
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const MINIMUM = { text: 4.5, functional: 3 }
 
@@ -212,7 +213,7 @@ test('host button and padding rules override Verdant inside cascade layers', asy
   expect(cancel).toMatchObject({ borderTopWidth: '0px', paddingLeft: '0px' })
 })
 
-for (const version of ['unlayered', 'standalone']) {
+for (const version of ['unlayered', 'standalone', 'tailwind-linked']) {
   for (const system of ['light', 'dark']) {
     for (const level of ['no-preference', 'more']) {
       test(`host button and padding rules leave the ${version} form alone in ${system} with contrast ${level}`, async ({ page }) => {
@@ -233,7 +234,7 @@ test('the recorded baseline matches a fresh measurement and stays within the siz
     expect(await measure(browser, fixture), 'If the change is intended, run npm run pilot:baseline and review the difference').toEqual(versions)
     for (const version of STYLED) {
       expect.soft(versions[version].css.brotli, `${version} CSS bytes`).toBeLessThanOrEqual(byteLimits.css)
-      expect.soft(versions[version].transferBytes - versions.unstyled.transferBytes, `${version} bytes added to the page`).toBeLessThanOrEqual(byteLimits.added)
+      expect.soft(versions[version].transferBytes - versions[hostOf(version)].transferBytes, `${version} bytes added to the page`).toBeLessThanOrEqual(byteLimits.added)
     }
   } finally {
     fixture.close()

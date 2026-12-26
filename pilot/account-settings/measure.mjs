@@ -7,7 +7,10 @@ import { chromium } from '@playwright/test'
 import { targets } from './expected.mjs'
 import { brotli, serveFixture } from './serve.mjs'
 
-const VERSIONS = ['unstyled', 'panda', 'prefixed', 'unlayered', 'standalone']
+const VERSIONS = ['unstyled', 'panda', 'prefixed', 'unlayered', 'standalone', 'tailwind-site', 'tailwind', 'tailwind-linked']
+const HOSTS = ['unstyled', 'tailwind-site']
+/** The page a version is measured against: the same one before Verdant. */
+export const hostOf = (version) => (version.startsWith('tailwind') ? 'tailwind-site' : 'unstyled')
 const VIEWPORT = { width: 1024, height: 900 }
 const BASELINE = new URL('baseline.json', import.meta.url)
 
@@ -46,9 +49,9 @@ const measureVersion = async (browser, { origin, files }, version) => {
     transferBytes: requests.reduce((total, path) => total + files.get(path).compressed.length, 0),
     html: sizes(files.get(`/${version}.html`).body),
     css: css.length ? sizes(Buffer.concat(css)) : { raw: 0, gzip: 0, brotli: 0 },
-    // Unstyled controls take their height from the machine's fonts, so only the
-    // styled ones are worth recording.
-    ...(css.length && { targetHeights }),
+    // Without Verdant the heights depend on the machine's fonts, so only the
+    // styled controls are worth recording.
+    ...(!HOSTS.includes(version) && { targetHeights }),
     hostControl: { light: light.hostControl, dark: dark.hostControl },
   }
 }
@@ -69,6 +72,7 @@ if (import.meta.main) {
         chromium: browser.version(),
         '@pandacss/dev': require('@pandacss/dev/package.json').version,
         '@playwright/test': require('@playwright/test/package.json').version,
+        tailwindcss: require('tailwindcss/package.json').version,
         '@sustainablewebsites/verdant-design': require('../../packages/verdant-design/package.json').version,
       },
       versions: await measure(browser, fixture),

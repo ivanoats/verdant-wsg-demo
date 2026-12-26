@@ -35,10 +35,13 @@ const form = (attr) => `<form${attr('card')} id="account-settings" aria-labelled
 
 /**
  * The whole page. Everything outside the form belongs to the host site and is
- * the same in every version. The date input is there to show whether loading
- * Verdant changes a control that never asked for it.
+ * the same in every version, except that the Tailwind pages style it with the
+ * site's own utilities (the `site…` slots). The date input is there to show whether loading
+ * Verdant changes a control that never asked for it. `stylesheet` is a file name
+ * or a list of them.
  */
 export const renderPage = ({ title, stylesheet, classes = {} }) => {
+  const stylesheets = [stylesheet ?? []].flat()
   const attr = (slot) => (classes[slot] ? ` class="${classes[slot]}"` : '')
   return `<!doctype html>
 <html lang="en">
@@ -47,13 +50,13 @@ export const renderPage = ({ title, stylesheet, classes = {} }) => {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="icon" href="data:,">
-${stylesheet ? `<link rel="stylesheet" href="${stylesheet}">\n` : ''}<style>${HOST_CSS}</style>
+${stylesheets.map((href) => `<link rel="stylesheet" href="${href}">\n`).join('')}<style>${HOST_CSS}</style>
 </head>
 <body>
 <main>
-<h1>Settings</h1>
+<h1${attr('siteHeading')}>Settings</h1>
 ${form(attr)}
-<p><label for="host-date">Report start date</label> <input id="host-date" type="date" value="2026-01-15"></p>
+<p${attr('siteField')}><label${attr('siteLabel')} for="host-date">Report start date</label> <input${attr('siteInput')} id="host-date" type="date" value="2026-01-15"></p>
 </main>
 </body>
 </html>
