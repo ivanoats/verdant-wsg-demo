@@ -1,8 +1,8 @@
 // The /components gallery: documented specimens for links, buttons, fields,
-// checkboxes and radios, switches, status cards, layout primitives and loading patterns.
+// checkboxes and radios, switches, the theme picker, status cards, layout primitives and loading patterns.
 import { css } from '../../styled-system/css/index.mjs'
 import { container, flex, vstack, hstack, stack, grid } from '../../styled-system/patterns/index.mjs'
-import { card, fieldCheck, fieldChoice, fieldInput, switchTrack, spinner, skeleton } from '../../styled-system/recipes/index.mjs'
+import { card, fieldCheck, fieldChoice, fieldInput, switchTrack, spinner, skeleton, themePicker } from '../../styled-system/recipes/index.mjs'
 import { escapeHtml } from '../lib/html.mjs'
 import {
   btnPrimary, btnSecondary, codeCss, compTitleCss, ledeCss, proseLinkCss,
@@ -80,6 +80,10 @@ const inputSuccessCss = fieldInput({ status: 'success' })
 const checkCss = fieldCheck()
 const choiceCss = fieldChoice()
 const choiceGroupCss = css({ border: 'none', margin: '0', padding: '0', minWidth: '0' })
+const themePickerCss = themePicker()
+// The panel opens toward the start edge, so the frame leaves room for it there.
+const themePickerFrameCss = flex({ justify: 'flex-end', maxWidth: '200px' })
+const themePickerOpenFrameCss = css({ minHeight: '216px' })
 const successTextCss = css({ fontSize: 'bodySm', color: 'positive', margin: '0' })
 const errorTextCss = css({ fontSize: 'bodySm', color: 'critical', margin: '0' })
 const previewStackCss = vstack({ gap: '4', alignItems: 'stretch' })
@@ -99,6 +103,16 @@ const stateTile = (title, body, note = '') => `
   <div class="${specimenStateBodyCss}">${body}</div>
   ${note ? `<p class="${captionCss}">${note}</p>` : ''}
 </div>`
+
+const themePickerOptions = (name) => ['System', 'Light', 'Dark'].map((label, index) => `
+              <label class="${choiceCss}"><input class="${checkCss}" type="radio" name="${name}"${index === 0 ? ' checked' : ''}><span>${label}</span></label>`).join('')
+const themePickerHtml = (name, attributes = '') => `
+          <details class="${themePickerCss}"${attributes}>
+            <summary aria-label="Color theme" title="Color theme"></summary>
+            <fieldset>
+              <legend>Color theme</legend>${themePickerOptions(name)}
+            </fieldset>
+          </details>`
 
 // Rendering a specimen also lists it in the page's jump links.
 const contents = []
@@ -366,6 +380,48 @@ const box = fieldCheck()   // checkbox or radio`,
       pandaCode: `
 const switchOff = switchTrack()
 const switchOn = switchTrack({ on: true })`,
+    })}
+
+    ${specimen({
+      id: 'theme-picker-specimen',
+      title: 'Theme picker',
+      blurb: 'System, Light and Dark behind one 44px button, for headers with no room to show all three choices.',
+      preview: `
+        <div class="${themePickerFrameCss}">${themePickerHtml('theme-picker-demo', ' id="demo-theme-picker"')}
+        </div>
+        <p class="${noteCss}">Demonstration only: the site-wide System/Light/Dark preference lives in the header.</p>`,
+      states: [
+        stateTile('Closed', `<div class="${themePickerFrameCss}">${themePickerHtml('theme-picker-closed')}</div>`),
+        stateTile('Open', `<div class="${themePickerFrameCss} ${themePickerOpenFrameCss}">${themePickerHtml('theme-picker-open', ' open')}</div>`),
+      ].join(''),
+      guidance: [
+        'Keep System as the first choice and the default, so the page follows the device until the reader decides otherwise.',
+        'If the header has room, show the three choices in the open instead. That saves a click.',
+        `Load the package's <code class="${codeCss}">theme-toggle.js</code>. It applies the choice, and closes a picker marked <code class="${codeCss}">data-theme-picker</code> on Escape or a click elsewhere. Without it the picker stays hidden.`,
+      ],
+      htmlCode: `
+<details class="themePicker" data-theme-picker>
+  <summary aria-label="Color theme" title="Color theme"></summary>
+  <fieldset>
+    <legend>Color theme</legend>
+    <label class="fieldChoice">
+      <input class="fieldCheck" type="radio" name="theme-preference" value="system" checked>
+      <span>System</span>
+    </label>
+    <label class="fieldChoice">
+      <input class="fieldCheck" type="radio" name="theme-preference" value="light">
+      <span>Light</span>
+    </label>
+    <label class="fieldChoice">
+      <input class="fieldCheck" type="radio" name="theme-preference" value="dark">
+      <span>Dark</span>
+    </label>
+  </fieldset>
+</details>`,
+      pandaCode: `
+const picker = themePicker()  // the details element
+const row = fieldChoice()     // each label
+const box = fieldCheck()      // each radio`,
     })}
 
     ${specimen({

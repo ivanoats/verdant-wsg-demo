@@ -119,6 +119,7 @@ A paragraph that wraps at `label` size is tight at 16px. Use `bodySm` for it if 
 | Text, number, date and time inputs, selects, text areas | `fieldInput()` |
 | Raised box | `card()` |
 | Element with `role="switch"` | `switchTrack()` with a child of class `knob` |
+| Light/dark menu in a header | `themePicker()` on a `<details>`, with the package's theme script |
 | Field with an error | `fieldInput()` with `aria-invalid="true"` on the control |
 | Checkbox or radio | `fieldCheck()` on the input and `fieldChoice()` on the label around it. Versions up to 0.2 lack both: use the native control with `accentColor: 'accent'` |
 | Combobox, menu, dialog | No recipe. Keep the existing component and style it with tokens |

@@ -61,6 +61,25 @@ export const motionPreviewJs = `(function () {
 })();
 `
 
+// The published theme script closes a real picker. The one in the gallery is a
+// demonstration, so it does not load that script and needs its own copy.
+export const themePickerJs = `(function () {
+  var picker = document.getElementById("demo-theme-picker");
+  if (!picker) return;
+  function closeFromOutside(event) {
+    if (!picker.contains(event.target)) picker.open = false;
+  }
+  document.addEventListener("pointerdown", closeFromOutside);
+  document.addEventListener("focusin", closeFromOutside);
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !picker.open) return;
+    var hadFocus = picker.contains(document.activeElement);
+    picker.open = false;
+    if (hadFocus) picker.querySelector("summary").focus();
+  });
+})();
+`
+
 // Each button copies the <pre> in its own <figure>. If the browser refuses
 // clipboard access, the code is selected instead so the reader can copy it.
 export const copyCodeJs = `(function () {

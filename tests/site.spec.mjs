@@ -429,3 +429,23 @@ test('a reference page visited after the worker is running opens offline, by eit
   await page.goto('/tokens')
   await expect(page).toHaveTitle(/offline/i)
 })
+
+test('the gallery theme picker opens and closes without changing the site theme', async ({ page }) => {
+  await page.goto('/components')
+  const picker = page.locator('#demo-theme-picker')
+  const summary = picker.locator('summary')
+  await expect(picker.getByText('Dark')).toBeHidden()
+
+  await summary.click()
+  await picker.getByText('Dark').click()
+  await expect(picker.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  expect(await page.evaluate(() => document.documentElement.dataset.themePreference)).toBe('system')
+
+  await page.keyboard.press('Escape')
+  await expect(picker).not.toHaveAttribute('open')
+  await expect(summary).toBeFocused()
+
+  await summary.click()
+  await page.locator('#theme-picker-specimen-title').click()
+  await expect(picker).not.toHaveAttribute('open')
+})

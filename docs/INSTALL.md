@@ -144,6 +144,8 @@ The script looks for radio inputs named `theme-preference` and keeps them in syn
 </fieldset>
 ```
 
+For a compact version behind one button, put the same fieldset in a `<details>` styled with the `themePicker` recipe. Add `data-theme-picker` and the script also closes it on Escape, or when the reader clicks or tabs elsewhere. The [gallery](https://verdant-design.org/components) has the full markup.
+
 The preference is stored in `localStorage` under `verdant-theme-preference`. Choosing System removes the key and falls back to the media query. If `localStorage` is unavailable the script degrades to System rather than throwing.
 
 ### The attributes it sets
@@ -197,6 +199,7 @@ The `foliage.*` illustration colours are decorative and are **not** contrast-ver
 | `fieldCheck` | — | For `type="checkbox"` and `type="radio"`; checked, mixed, error and disabled states |
 | `fieldChoice` | — | The label around a `fieldCheck` and its text; makes the row a 44px target |
 | `switchTrack` | `on: true` | Visual state follows `aria-checked`, including in forced colors |
+| `themePicker` | — | On a `<details>`: a 44px button that opens the System/Light/Dark choices; needs the [theme script](#3-add-the-theme-runtime) |
 | `spinner` | `preview: true` | Animates only under `prefers-reduced-motion: no-preference`, and only in `preview` |
 | `skeleton` | `preview: true` | Same bounded-motion rule |
 

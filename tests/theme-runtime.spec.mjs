@@ -105,6 +105,34 @@ test.describe('published theme runtime', () => {
     await expect.poll(async () => (await themeState(page)).resolved).toBe('dark')
   })
 
+  test('a marked picker closes on Escape and from outside, but not while in use', async ({ page }) => {
+    await page.route('**/__verdant-theme-fixture.html', (route) => route.fulfill({
+      contentType: 'text/html',
+      body: FIXTURE
+        .replace('<fieldset', '<details data-theme-picker><summary>Theme</summary><fieldset')
+        .replace('</fieldset>', '</fieldset></details><button>Elsewhere</button><details id="other" open><summary>Other</summary></details>'),
+    }))
+    await page.goto(FIXTURE_URL)
+    const picker = page.locator('[data-theme-picker]')
+    const summary = picker.locator('summary')
+
+    await summary.click()
+    await page.click('#t-dark')
+    await expect(picker).toHaveAttribute('open')
+    await page.keyboard.press('Escape')
+    await expect(picker).not.toHaveAttribute('open')
+    await expect(summary).toBeFocused()
+
+    await summary.click()
+    await page.getByRole('button', { name: 'Elsewhere' }).click()
+    await expect(picker).not.toHaveAttribute('open')
+
+    await summary.click()
+    await page.getByRole('button', { name: 'Elsewhere' }).focus()
+    await expect(picker).not.toHaveAttribute('open')
+    await expect(page.locator('#other')).toHaveAttribute('open')
+  })
+
   test('blocked localStorage degrades to System instead of throwing', async ({ page }) => {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
