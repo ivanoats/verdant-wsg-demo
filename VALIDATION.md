@@ -1,6 +1,6 @@
 # Validation record: cross-browser, accessibility, and usability
 
-Last updated: 2026-12-23
+Last updated: 2026-12-27
 Issue: [#13](https://github.com/ivanoats/verdant-wsg-demo/issues/13)
 
 This record tracks what has been validated, what is blocked in this environment, and what still requires human participants or specific devices/assistive technologies.
@@ -12,6 +12,49 @@ This record tracks what has been validated, what is blocked in this environment,
 - **Human-required**: requires real participants; not simulated.
 - **Not run**: planned but not yet executed.
 - **Partial**: some of the row is checked; the notes say what was run, whether on a real device, simulator or browser engine, and what is still open.
+
+## Standalone CSS and Tailwind 4 pilot
+
+Tested the account settings fixtures from `6c2ccf8` (Verdant 0.6.0).
+These results cover the pilot forms only. The demo site has its own matrix below.
+
+### Safari on macOS
+
+Partial, Safari 27.3 (22626.1.17.11.6) on macOS 27.3. Run `npm run pilot:serve`
+and open the following pages at `http://127.0.0.1:4174`.
+
+- On both pages the dark card appeared on a light host page. The date field
+  outside the form stayed light. Clicking the updates label checked the box
+  and Safari reported the change from 0 to 1 on each page.
+- Both `/standalone.html` and `/tailwind.html` exposed the field names, backup
+  email error text, disabled Organization field, checkbox and both buttons
+  in Safari's accessibility tree.
+
+The Tab sequence and focus indicator could not be confirmed. Repeat with
+Safari in the foreground. Light mode, increased contrast, narrow reflow,
+the linked CSS on a Tailwind host and VoiceOver remain open.
+
+### Firefox on macOS
+
+Blocked before page load. The local Playwright 1.63.0 Firefox 155.0 build
+(Nightly, revision 1543) exited with `SIGABRT` during headless launch in the
+sandbox. The command included a temporary profile. A separate Nightly profile
+chooser appeared with no profiles listed. The cause is unconfirmed. No form
+assertions ran, so there is no Firefox compatibility result for either path.
+
+For a first retry on a machine with the pinned Firefox build, run
+`npm ci` and `npm run build` with Node 24, then run the following from the
+repository root. Stop on the first failure to avoid repeated browser launches.
+
+```sh
+npm run test:browser -- --browser=firefox --workers=1 --max-failures=1 \
+  tests/account-settings.spec.mjs tests/standalone-css.spec.mjs tests/tailwind.spec.mjs \
+  --grep 'standalone|tailwind'
+```
+
+Record the browser build and OS, check whether the failing step is launch
+or a form assertion, then repeat without the cutoff once launch works.
+Desktop Firefox stable still needs a separate pass.
 
 ## Reproducible manual validation matrix
 
