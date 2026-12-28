@@ -5,7 +5,7 @@
 // `include`/`outdir` (see the repo's panda.config.ts for a worked example).
 import { definePreset } from '@pandacss/dev'
 import { fontFamilyTokens, spacingTokens, radiiTokens, fontSizeTokens, lineHeightTokens } from './tokens.mjs'
-import { themeOverrideAttr, themeResolvedAttr } from './theme-values.mjs'
+import { themeOverrideAttr, themePreferenceAttr, themeResolvedAttr } from './theme-values.mjs'
 import { pandaNames, semanticColorTokens, semanticShadowTokens, themeVars } from './panda.mjs'
 
 const important = (vars) =>
@@ -146,6 +146,40 @@ const presetWith = ({ classes, vars }) => definePreset({
             fontSize: 'body', lineHeight: 'body', cursor: 'pointer',
             [`& .${classes.fieldCheck}`]: { marginTop: '2px' },
             '&:has(:disabled)': { color: 'ink.muted', cursor: 'not-allowed' },
+          },
+        },
+        // System/Light/Dark behind one 44px button, for a header with no room to
+        // show all three. It goes on a <details>, so it opens without a script.
+        // The choices are fieldChoice and fieldCheck radios in a fieldset.
+        themePicker: {
+          className: 'themePicker',
+          base: {
+            position: 'relative', flex: 'none', width: '44px', height: '44px',
+            // The choices do nothing until the theme script has run.
+            [`:root:not([${themePreferenceAttr}]) &`]: { display: 'none' },
+            '& > summary': {
+              display: 'grid', placeItems: 'center', width: '44px', height: '44px', borderRadius: 'sm',
+              color: 'accent', cursor: 'pointer', listStyle: 'none',
+              '&::-webkit-details-marker': { display: 'none' },
+              _hover: { background: 'surface.200', color: 'accent.strong' },
+              // A half-filled disc, drawn here so the button needs no icon file.
+              _before: {
+                content: '""', boxSizing: 'border-box', width: '20px', height: '20px', borderRadius: 'full',
+                border: '2px solid currentColor', background: 'linear-gradient(90deg, currentColor 50%, transparent 50%)',
+                [forcedColors]: { forcedColorAdjust: 'none', color: 'ButtonText' },
+              },
+            },
+            '&[open] > summary': { background: 'surface.200', color: 'accent.strong' },
+            '& > fieldset': {
+              position: 'absolute', insetBlockStart: 'calc(100% + 8px)', insetInlineEnd: '0', zIndex: '1',
+              boxSizing: 'border-box', minWidth: '144px', margin: '0', paddingBlock: '2', paddingInline: '3',
+              border: '1px solid', borderColor: 'border.control', borderRadius: 'md', background: 'surface.200', color: 'ink',
+              '@media (prefers-contrast: more)': { borderWidth: '2px' },
+            },
+            '& legend': {
+              paddingInline: '1', background: 'surface.200',
+              fontSize: 'label', lineHeight: 'label', fontWeight: '600',
+            },
           },
         },
         switchTrack: {

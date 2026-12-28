@@ -33,7 +33,7 @@ export default {
   presets: ['@pandacss/preset-base', prefix ? createVerdantPreset({ prefix }) : verdantPreset],
   include: [],
   outdir: 'styled-system',
-  staticCss: { recipes: { button: ['*'], card: ['*'], fieldInput: ['*'], fieldCheck: ['*'], fieldChoice: ['*'], switchTrack: ['*'] } },
+  staticCss: { recipes: { button: ['*'], card: ['*'], fieldInput: ['*'], fieldCheck: ['*'], fieldChoice: ['*'], switchTrack: ['*'], themePicker: ['*'] } },
 }
 `
 
@@ -75,10 +75,10 @@ describe('packed package', { concurrency: true }, () => {
           assert.deepEqual(unique(declared.filter(([text]) => !text.includes('!important'))), names(themeTokens))
           assert.deepEqual(unique(declared.filter(([text]) => text.includes('!important'))), names(themeTokens))
 
-          const verdantClasses = new Set([...css.matchAll(/\.((?:\w+-)?(?:btn|card|fieldInput|fieldCheck|fieldChoice|switchTrack))\b/g)].map(([, found]) => found))
+          const verdantClasses = new Set([...css.matchAll(/\.((?:\w+-)?(?:btn|card|fieldInput|fieldCheck|fieldChoice|switchTrack|themePicker))\b/g)].map(([, found]) => found))
           assert.deepEqual(
             [...verdantClasses].sort(),
-            ['btn', 'card', 'fieldCheck', 'fieldChoice', 'fieldInput', 'switchTrack'].map((recipe) => `${className}${recipe}`).sort(),
+            ['btn', 'card', 'fieldCheck', 'fieldChoice', 'fieldInput', 'switchTrack', 'themePicker'].map((recipe) => `${className}${recipe}`).sort(),
           )
         })
       }

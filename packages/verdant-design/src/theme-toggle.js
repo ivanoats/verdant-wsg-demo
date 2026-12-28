@@ -105,6 +105,26 @@
     initializeControls();
   }
 
+  // The themePicker recipe is a <details>, which only closes from its own button.
+  // One marked data-theme-picker also closes on Escape and when the reader
+  // clicks or tabs somewhere else.
+  function closePickers(isLeaving) {
+    for (const picker of document.querySelectorAll("details[data-theme-picker][open]")) {
+      if (!isLeaving(picker)) continue;
+      const hadFocus = picker.contains(document.activeElement);
+      picker.open = false;
+      if (hadFocus) picker.querySelector("summary")?.focus();
+    }
+  }
+  function closeFromOutside(event) {
+    closePickers((picker) => !picker.contains(event.target));
+  }
+  document.addEventListener("pointerdown", closeFromOutside);
+  document.addEventListener("focusin", closeFromOutside);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closePickers(() => true);
+  });
+
   // A page restored from the back/forward cache keeps its old DOM state:
   // re-read the stored choice in case it changed on another page meanwhile.
   window.addEventListener("pageshow", function (event) {
