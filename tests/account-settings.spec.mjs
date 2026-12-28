@@ -12,6 +12,7 @@ import { highContrastMinimum } from '../packages/verdant-design/src/tokens.mjs'
 import { byteLimits, colorPairs, controls, focusOffsets, focusRing, minimumTarget, targets } from '../pilot/account-settings/expected.mjs'
 import { hostOf, measure } from '../pilot/account-settings/measure.mjs'
 import { serveFixture } from '../pilot/account-settings/serve.mjs'
+import { focusByKeyboard } from './form-helpers.mjs'
 import { contrast } from '../scripts/lib/contrast.mjs'
 
 const ORIGIN = 'http://127.0.0.1:4174'
@@ -66,11 +67,7 @@ const readPair = (page, { element, property }) => page.locator(element).evaluate
 
 const reach = {
   hover: (page, element) => page.locator(element).hover(),
-  focus: async (page, element) => {
-    await page.locator(element).focus()
-    // Scripted focus only counts as keyboard focus after a key press.
-    await page.keyboard.press('Shift')
-  },
+  focus: focusByKeyboard,
   checked: (page, element) => page.locator(element).check(),
 }
 

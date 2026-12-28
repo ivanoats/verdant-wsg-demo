@@ -100,14 +100,14 @@ tap.
 
 ## Tested
 
-Automated tests run on Tailwind 4.3.5 in Chromium only, with the same checks as
+Automated tests run on Tailwind 4.3.5 in Playwright Chromium and Firefox, with the same checks as
 the Panda version. The computed styles match the Panda form at rest, on hover and
 with focus, apart from the secondary button's background, which is filled as in
 the standalone CSS, and the wrapping of very long words. One test installs only
 the package and Tailwind in an empty project and gets the same CSS.
 
 The [validation register](../VALIDATION.md#standalone-css-and-tailwind-4-pilot)
-records a partial desktop Safari check and a blocked Firefox launch. Screen
+records the Safari and release Firefox checks and remaining limits. Screen
 reader testing and a trial with an outside maintainer remain open.
 If something is off on yours, [open an
 issue](https://github.com/ivanoats/verdant-wsg-demo/issues).

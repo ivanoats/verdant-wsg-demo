@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test'
 import {
   BOX, CHECKBOX, CONTRASTS, FORM_ELEMENTS, HOST_ELEMENTS, INVISIBLE, SYSTEMS,
-  differences, expectReadable, only, open, readLabel, readStyles,
+  differences, expectReadable, focusByKeyboard, only, open, readLabel, readStyles,
 } from './form-helpers.mjs'
 
 for (const system of SYSTEMS) {
@@ -92,8 +92,7 @@ for (const system of SYSTEMS) {
               expect.soft(await readLabel(page, selector), `${selector} ${state}`).toEqual(expected[state])
               await expectReadable(page, selector, minimum)
             }
-            await page.keyboard.press('Shift')
-            expect.soft(await page.locator(selector).evaluate((element) => getComputedStyle(element).outlineStyle), `${selector} focus ring`).toBe('solid')
+            await focusByKeyboard(page, selector)
           }
           await style?.evaluate((element) => element.remove())
         }
