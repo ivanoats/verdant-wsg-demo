@@ -106,6 +106,8 @@ with focus, apart from the secondary button's background, which is filled as in
 the standalone CSS, and the wrapping of very long words. One test installs only
 the package and Tailwind in an empty project and gets the same CSS.
 
-Not tried yet: a screen reader, Safari, Firefox, or a site maintained by someone
-outside this project. If something is off on yours, [open an
+The [validation register](../VALIDATION.md#standalone-css-and-tailwind-4-pilot)
+records a partial desktop Safari check and a blocked Firefox launch. Screen
+reader testing and a trial with an outside maintainer remain open.
+If something is off on yours, [open an
 issue](https://github.com/ivanoats/verdant-wsg-demo/issues).

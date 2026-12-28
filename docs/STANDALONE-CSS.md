@@ -112,6 +112,8 @@ normal and increased contrast. They cover the site around the form, the match
 with the Panda version, light-only pages, link buttons and use without
 JavaScript.
 
-Not tried yet: a screen reader, Safari, Firefox, or a site maintained by someone
-outside this project. If something is off on yours, [open an
+The [validation register](../VALIDATION.md#standalone-css-and-tailwind-4-pilot)
+records a partial desktop Safari check and a blocked Firefox launch. Screen
+reader testing and a trial with an outside maintainer remain open.
+If something is off on yours, [open an
 issue](https://github.com/ivanoats/verdant-wsg-demo/issues).
