@@ -49,13 +49,13 @@
   // theme-color meta to that theme; System restores the media-query fallbacks.
   function syncThemeColor(value, resolved) {
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      if (!meta.hasAttribute("data-media")) {
-        meta.setAttribute("data-media", meta.getAttribute("media") || "");
-        meta.setAttribute("data-content", meta.getAttribute("content") || "");
+      if (meta.dataset.media === undefined) {
+        meta.dataset.media = meta.getAttribute("media") || "";
+        meta.dataset.content = meta.getAttribute("content") || "";
       }
       if (value === "system") {
-        meta.setAttribute("media", meta.getAttribute("data-media"));
-        meta.setAttribute("content", meta.getAttribute("data-content"));
+        meta.setAttribute("media", meta.dataset.media);
+        meta.setAttribute("content", meta.dataset.content);
       } else {
         meta.removeAttribute("media");
         meta.setAttribute("content", THEME_COLOR[resolved]);
@@ -134,11 +134,7 @@
     syncControls();
   });
 
-  if (media) {
-    const onSystemChange = function () {
-      if (currentPreference === "system") applyPreference("system");
-    };
-    if (typeof media.addEventListener === "function") media.addEventListener("change", onSystemChange);
-    else if (typeof media.addListener === "function") media.addListener(onSystemChange);
-  }
+  media?.addEventListener("change", function () {
+    if (currentPreference === "system") applyPreference("system");
+  });
 })();
