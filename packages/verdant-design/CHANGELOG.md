@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.5.0...verdant-design-v0.6.0) (2026-12-28)
+
+
+### Features
+
+* add a themePicker recipe ([#96](https://github.com/ivanoats/verdant-wsg-demo/issues/96)) ([8847556](https://github.com/ivanoats/verdant-wsg-demo/commit/8847556209a22e1aab887b04019f021344cd48b2))
+
 ## [0.5.0](https://github.com/ivanoats/verdant-wsg-demo/compare/verdant-design-v0.4.0...verdant-design-v0.5.0) (2026-12-26)
 
 
