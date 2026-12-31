@@ -19,6 +19,7 @@
     "check:budgets": "node scripts/check-budgets.mjs",
     "test:unit": "node --test tests/service-worker.test.mjs tests/measurements.test.mjs tests/theme-contract.test.mjs tests/package-types.test.mjs tests/standalone-css.test.mjs tests/tailwind.test.mjs",
     "test:consumers": "node --test tests/package-consumers.test.mjs tests/tailwind-consumer.test.mjs",
+    "test:forms": "playwright test tests/account-settings.spec.mjs tests/standalone-css.spec.mjs tests/tailwind.spec.mjs --grep-invert \"recorded baseline\" --max-failures=1 --workers=2",
     "test:browser": "playwright test",
     "test": "npm run test:unit && npm run test:browser",
     "pilot:serve": "node pilot/account-settings/serve.mjs",

@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test'
 import {
   BOX, CHECKBOX, CONTRASTS, FORM_ELEMENTS, HOST_ELEMENTS, INVISIBLE, SYSTEMS,
-  differences, expectReadable, only, open, readLabel, readStyles,
+  differences, expectReadable, focusByKeyboard, only, open, readLabel, readStyles,
 } from './form-helpers.mjs'
 import { buildTailwind } from '../pilot/tailwind/build.mjs'
 
@@ -49,8 +49,12 @@ for (const { version, system, level } of MODES) {
       }
       for (const [state, selectors] of Object.entries(STATES)) {
         for (const selector of selectors) {
-          await page.locator(selector)[state]()
-          await page.keyboard.press('Shift')
+          if (state === 'focus') {
+            await page.mouse.move(0, 0)
+            await focusByKeyboard(page, selector)
+          } else {
+            await page.locator(selector).hover()
+          }
           const [styles] = Object.values(only(await readStyles(page, [selector]), (name) => !INVISIBLE.test(name) && !SAME_LOOK.test(name)))
           looks[`${selector} ${state}`] = styles
         }

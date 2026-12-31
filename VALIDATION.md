@@ -15,53 +15,89 @@ This record tracks what has been validated, what is blocked in this environment,
 
 ## Standalone CSS and Tailwind 4 pilot
 
-Tested the account settings fixtures from `6c2ccf8` (Verdant 0.6.0).
-These results cover the pilot forms only. The demo site has its own matrix below.
+On 2026-12-27 we checked the account settings form from `4bcb9d6`
+(Verdant 0.6.0, Tailwind 4.3.5) on macOS 27.3. The three paths were
+`/standalone.html`, `/tailwind.html` (utilities) and `/tailwind-linked.html`
+(standalone CSS on a Tailwind host). The demo site has a separate matrix below.
 
-### Safari on macOS
+### Playwright Firefox and Chromium
 
-Partial, Safari 27.3 (22626.1.17.11.6) on macOS 27.3. Run `npm run pilot:serve`
-and open the following pages at `http://127.0.0.1:4174`.
+**Completed** with Node 24 and Playwright 1.63.0. Each browser passed all
+165 form tests, including the Panda references. The Firefox build was
+Playwright Firefox 155.0 (Nightly revision 1543). CI continues to use Chromium.
 
-- On both pages the dark card appeared on a light host page. The date field
-  outside the form stayed light. Clicking the updates label checked the box
-  and Safari reported the change from 0 to 1 on each page.
-- Both `/standalone.html` and `/tailwind.html` exposed the field names, backup
-  email error text, disabled Organization field, checkbox and both buttons
-  in Safari's accessibility tree.
+- The tests cover keyboard order and activation, accessible names and
+  descriptions, focus rings, control sizes, 320 px reflow, host isolation,
+  computed styles, contrast and axe. They exercise both system themes and
+  explicit overrides with normal and increased contrast.
+- After a pointer click, pressing Shift alone left Firefox in pointer mode.
+  The tests now move focus away and back with Tab and Shift+Tab and assert
+  a solid outline. The style comparison accounts for Firefox's macOS font
+  smoothing hint and separate background position axes on image-free buttons.
+  No changes to the shipped CSS were needed.
 
-The Tab sequence and focus indicator could not be confirmed. Repeat with
-Safari in the foreground. Light mode, increased contrast, narrow reflow,
-the linked CSS on a Tailwind host and VoiceOver remain open.
-
-### Firefox on macOS
-
-Blocked before page load. The local Playwright 1.63.0 Firefox 155.0 build
-(Nightly, revision 1543) exited with `SIGABRT` during headless launch in the
-sandbox. The command included a temporary profile. A separate Nightly profile
-chooser appeared with no profiles listed. The cause is unconfirmed. No form
-assertions ran, so there is no Firefox compatibility result for either path.
-
-For a first retry on a machine with the pinned Firefox build, run
-`npm ci` and `npm run build` with Node 24, then run the following from the
-repository root. Stop on the first failure to avoid repeated browser launches.
+To repeat from a clean checkout with Node 24, stop any old pilot server first
+so Playwright builds fresh fixtures. Run each browser separately.
 
 ```sh
-npm run test:browser -- --browser=firefox --workers=1 --max-failures=1 \
-  tests/account-settings.spec.mjs tests/standalone-css.spec.mjs tests/tailwind.spec.mjs \
-  --grep 'standalone|tailwind'
+npm ci
+npm run build
+npx playwright install firefox chromium
+npm run test:forms -- --browser=firefox
+npm run test:forms -- --browser=chromium
 ```
 
-Record the browser build and OS, check whether the failing step is launch
-or a form assertion, then repeat without the cutoff once launch works.
-Desktop Firefox stable still needs a separate pass.
+The command stops after the first failure. It leaves the recorded Chromium
+baseline (including native host control styles) to the regular CI suite.
+
+**Launch diagnosis.** Earlier sandboxed runs aborted with `SIGABRT` in
+macOS application registration (`_RegisterApplication`, `TransformProcessType`).
+Playwright already supplied a temporary profile. A single headless launch from
+a normal macOS session outside the restricted sandbox loaded the form, then
+the suite ran successfully. If the same stack recurs, use a terminal allowed
+to launch applications. No personal profile creation or reset was needed.
+
+### Native Safari and release Firefox on macOS
+
+**Completed** a separate fixture check in Safari 27.3 (22626.1.17.11.6)
+and headless Firefox 162.0.2 from Mozilla's signed macOS disk image, using a
+disposable Firefox profile. These were one-off checks outside the Playwright
+suite. Firefox logged a framebuffer mapping warning. Its results cover DOM
+behavior and computed styles, with no screenshot comparison.
+
+To repeat, run `npm run pilot:serve` and open the three paths at
+`http://127.0.0.1:4174`. The local check loaded each page in a 320 CSS px
+frame and compared the date input against `/unstyled.html` or, for either
+Tailwind variant, `/tailwind-site.html`.
+
+- All seven targets, counting the checkbox label, measured at least 44 by
+  44 px. There was no horizontal overflow. The host date input retained its
+  color scheme and foreground and background colors.
+- Check the system theme, then set `data-theme-override` on the document
+  element to `light` and `dark` in turn. Repeat with the increased-contrast
+  rules active. The local test activated those media rules through the CSS
+  object model without changing the OS preference.
+- Text, surfaces, boundaries and the checked fill matched the expected
+  [form tokens](pilot/account-settings/expected.mjs). Clicking the label
+  checked the box. Axe found no violations in the form for the WCAG 2 A/AA
+  tags through 2.2 across the 18 combinations per browser.
+
+**Safari keyboard check.** In the dark system theme on all three pages,
+Option-Tab moved focus through Username, Email, Backup email, the updates
+checkbox, Save and Cancel, then reached the host date input. Organization
+was skipped. All six stops had solid 2 px outlines. Space checked the box
+and activated both buttons. A temporary event logger recorded focus styles
+and actions and prevented submission.
+
+Native OS contrast switching, VoiceOver and outside-maintainer trials remain
+open. The Firefox keyboard results above come from the Playwright build.
 
 ## Reproducible manual validation matrix
 
 | Area | Environment / version | Steps to reproduce | Expected outcome | Status | Notes / evidence |
 | --- | --- | --- | --- | --- | --- |
 | Browser baseline: Chromium desktop | Chromium (Playwright/runtime browser in this environment) | Open `/` and `/components`; verify layout, interactions, and theme behavior | Core pages render and remain usable | Not run | Needs manual browser pass in this issue follow-up |
-| Browser baseline: Firefox desktop | Firefox (latest stable) | Same steps as Chromium baseline | Behavior/functionality equivalent to supported baseline | Blocked | Firefox not available in this execution environment |
+| Browser baseline: Firefox desktop | Firefox (latest stable) | Same steps as Chromium baseline | Behavior/functionality equivalent to supported baseline | Not run | The Firefox checks above cover the pilot forms only |
 | Browser baseline: Safari desktop | Safari (latest macOS stable) | Same steps as Chromium baseline | Behavior/functionality equivalent to supported baseline | Partial | 2026-12-23: Playwright WebKit 26.6, which is Safari's engine and not Safari itself. Seven pages had no axe violations, and the home page theme control and a `/components` switch worked. The same day, in Safari 27.3 (22626.1.17.11.6) on a Mac, the maintainer was asked to Tab through the home page and reported that it looks good. No step-by-step results were recorded, and `/components` in Safari is still open |
 | Mobile narrow reflow (320px) | iOS Safari + Android Chrome (latest stable) | At 320px CSS px width, navigate homepage and components; no horizontal scroll for core content | Reflow remains readable/operable | Partial | The browser suite checks 320px reflow in Chromium. Real iOS and Android devices are still open |
 | 390px narrow layout | iOS Safari/Android Chrome at 390px | Repeat primary journeys at 390px | Reflow remains readable/operable | Partial | 2026-12-23: iOS Simulator, iPhone 17e, iOS 26.4 Safari. Home page controls used; tops of `/components`, `/tokens` and `/evidence` viewed. WebKit at 390px: no sideways scrolling on seven pages. Found a theme picker contrast bug, fixed in PR 78. Real devices are still open |

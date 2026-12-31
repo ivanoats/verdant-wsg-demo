@@ -91,8 +91,9 @@ the comparison.
 - The focus ring on every control, 44px targets, a 320px screen and forced
   colors.
 
-They run in Chromium only. No screen reader and no other browser has been
-tried on this form.
+CI runs Chromium. The [validation register](../../VALIDATION.md#standalone-css-and-tailwind-4-pilot)
+covers the local Firefox and Chromium runs, desktop Safari checks on the
+portable forms and remaining screen reader work.
 
 ## What the next steps need to know
 

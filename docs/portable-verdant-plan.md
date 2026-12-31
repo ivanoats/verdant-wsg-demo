@@ -173,9 +173,9 @@ cannot establish site-wide accessibility, WSG conformance or carbon savings.
 maintainers may take a while to find, so Ivan chose to go ahead without them. The
 CSS file and the Tailwind theme go into the existing npm package as 0.x features.
 [ADR 0007](adr/0007-portable-verdant.md#distribution) has the packaging
-decision. The adoption test, the screen reader review and checks in Safari and
-Firefox stay open, and the [CSS](STANDALONE-CSS.md#tested) and
-[Tailwind](TAILWIND.md#tested) guides say so. What follows is the test as first
+decision. The [validation register](../VALIDATION.md#standalone-css-and-tailwind-4-pilot)
+records the subsequent desktop Safari and Firefox checks.
+The adoption test and screen reader review remain open. What follows is the test as first
 proposed. Use it when a maintainer turns up.
 
 Proposed adoption test — invite one independent maintainer per new path to

@@ -12,6 +12,17 @@ export const open = async (page, version, { system = 'light', level = 'no-prefer
   if (chosen) await page.evaluate((theme) => { document.documentElement.dataset.themeOverride = theme }, chosen)
 }
 
+// Shift alone after a pointer click leaves Firefox in pointer mode.
+// Return to the target by keyboard to exercise its actual :focus-visible rule.
+export const focusByKeyboard = async (page, selector) => {
+  const target = page.locator(selector)
+  await target.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(target).toBeFocused()
+  await expect(target).toHaveCSS('outline-style', 'solid')
+}
+
 // Every computed style except Verdant's own variables, which do nothing until
 // a rule uses them.
 export const readStyles = (page, selectors) => page.evaluate((list) => Object.fromEntries(list.map((entry) => {
@@ -56,5 +67,7 @@ export const BOX = /^(width|height|margin-.*|padding-.*|border-(top|right|bottom
 // Left over from Panda's reset with nothing to show for it on this form. Border
 // styles are here because the reset makes every zero-width border solid; the
 // widths and colors are compared, and forced colors are tested elsewhere.
-export const INVISIBLE = /^(tab-size|text-size-adjust|-webkit-font-smoothing|-webkit-tap-highlight-color|appearance|box-sizing|background-position|border-.*-style)$/
+// Firefox exposes the macOS smoothing hint and separate position axes.
+// The buttons have no background image to position.
+export const INVISIBLE = /^(tab-size|text-size-adjust|-webkit-font-smoothing|-moz-osx-font-smoothing|-webkit-tap-highlight-color|appearance|box-sizing|background-position(?:-[xy])?|border-.*-style)$/
 export const only = (styles, keep) => Object.fromEntries(Object.entries(styles).map(([element, values]) => [element, Object.fromEntries(Object.entries(values).filter(([name]) => keep(name)))]))
